@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../common/utils/keyboard.dart';
 import '../../../common/widgets/segmented_pills.dart';
 import '../../../common/widgets/toast.dart';
 import '../../../constants/app_sizes.dart';
@@ -41,6 +42,7 @@ class BatchScreen extends HookConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: kDefaultPaddingAll,
           children: [
             Text(
@@ -126,6 +128,7 @@ class _MeatField extends HookWidget {
                 child: TextField(
                   focusNode: focusNode,
                   keyboardType: TextInputType.number,
+                  onTapOutside: dismissKeyboard,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   textAlign: TextAlign.end,
                   style: figureStyle,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../constants/app_sizes.dart';
+import '../utils/keyboard.dart';
 import '../../constants/colors.dart';
 
 /// A whole number typed with its unit, shown as large as the figures it
@@ -32,6 +33,7 @@ class NumberField extends StatelessWidget {
       initialValue: initialValue?.round().toString(),
       autofocus: true,
       keyboardType: TextInputType.number,
+      onTapOutside: dismissKeyboard,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       style: textTheme.displaySmall,
       decoration: InputDecoration(

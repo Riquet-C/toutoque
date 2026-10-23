@@ -83,4 +83,17 @@ void main() {
     expect(find.text('13'), findsOneWidget);
     expect(find.textContaining('Il restera 130 g de poulet.'), findsOneWidget);
   });
+
+  testWidgets('tapping outside the field closes the keyboard', (tester) async {
+    await pumpWidget(tester, child: const BatchScreen());
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(find.text('Préparer un lot'));
+    await tester.pump();
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }
