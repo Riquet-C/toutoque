@@ -9,12 +9,14 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'app.dart';
 import 'common/exceptions/async_error_logger.dart';
 import 'common/exceptions/error_logger.dart';
+import 'common/utils/font_licenses.dart';
 import 'sentry.dart';
 
 void appRunner() async {
   final widgetsBinding = SentryWidgetsFlutterBinding.ensureInitialized();
 
   await initializeDateFormatting('fr_FR', null);
+  registerFontLicenses();
 
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 

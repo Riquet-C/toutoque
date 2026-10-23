@@ -3,8 +3,21 @@ import 'package:flutter/material.dart';
 import '../constants/app_sizes.dart';
 import '../constants/colors.dart';
 
-/// Font
-const kDefaultFont = 'Wix Madefor Display';
+/// Titles and gram figures
+const kDisplayFont = 'Fredoka';
+
+/// Everything else
+const kTextFont = 'Hanken Grotesk';
+
+const _countFigureSize = 72.0;
+const _totalFigureSize = 44.0;
+const _ingredientFigureSize = 26.0;
+const _screenTitleSize = 28.0;
+const _dialogTitleSize = 22.0;
+const _sectionTitleSize = 19.0;
+const _textLineHeight = 1.5;
+const _labelLineHeight = 1.2;
+const _buttonHeight = 54.0;
 
 /// Theme
 ///
@@ -20,7 +33,11 @@ class MyTheme {
   static final ThemeData dark = _buildMyTheme(AppPalette.dark, Brightness.dark);
 
   static ThemeData _buildMyTheme(AppPalette palette, Brightness brightness) {
-    final ThemeData base = ThemeData(brightness: brightness);
+    final ThemeData base = ThemeData(
+      brightness: brightness,
+      fontFamily: kTextFont,
+    );
+    final textTheme = _buildTextTheme(base.textTheme, palette);
 
     return base.copyWith(
       extensions: [palette],
@@ -30,7 +47,7 @@ class MyTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: palette.ground,
         foregroundColor: palette.onGround,
-        iconTheme: IconThemeData(color: palette.accent),
+        iconTheme: IconThemeData(color: palette.onGround),
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
@@ -45,7 +62,7 @@ class MyTheme {
       dividerColor: palette.hairline,
 
       // icon
-      iconTheme: IconThemeData(color: palette.accent),
+      iconTheme: IconThemeData(color: palette.onGround),
 
       // pointer states
       hoverColor: palette.hoverOverlay,
@@ -64,7 +81,10 @@ class MyTheme {
         ),
       ),
 
-      textTheme: _buildTextTheme(base.textTheme, palette),
+      textTheme: textTheme,
+
+      filledButtonTheme: _buildFilledButtonTheme(palette, textTheme),
+      textButtonTheme: _buildTextButtonTheme(palette, textTheme),
 
       inputDecorationTheme: _buildInputDecorationTheme(palette),
     );
@@ -95,107 +115,122 @@ class MyTheme {
   }
 
   static TextTheme _buildTextTheme(TextTheme base, AppPalette palette) {
-    return base
-        .copyWith(
-          //Headline
-          /// Title Bold Dialog
-          headlineLarge: base.headlineLarge!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p17,
-            fontWeight: FontWeight.w700,
-            height: 1.6,
-          ),
+    TextStyle display(TextStyle? style, double size, double height) =>
+        style!.copyWith(
+          color: palette.onGround,
+          fontFamily: kDisplayFont,
+          fontSize: size,
+          fontWeight: FontWeight.w600,
+          height: height,
+        );
 
-          /// Title page, Title Dialog not Bold, Body large button
-          headlineMedium: base.headlineMedium!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p17,
-            fontWeight: FontWeight.w600,
-            height: 1.6,
-          ),
+    TextStyle text(
+      TextStyle? style,
+      double size,
+      FontWeight weight, {
+      Color? color,
+      double height = _textLineHeight,
+    }) => style!.copyWith(
+      color: color ?? palette.onGround,
+      fontFamily: kTextFont,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+    );
 
-          /// Title signin
-          headlineSmall: base.headlineSmall!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p15,
-            fontWeight: FontWeight.w700,
-            height: 1.6,
-          ),
+    return base.copyWith(
+      /// A count that sums up a screen, like the days a batch covers
+      displayLarge: display(base.displayLarge, _countFigureSize, 1),
 
-          //title
-          titleLarge: base.titleLarge!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p17,
-            fontWeight: FontWeight.w400,
-            height: 1.6,
-          ),
+      /// What goes in the bowl, in grams
+      displayMedium: display(base.displayMedium, _totalFigureSize, 1),
 
-          /// Subtitles, Title Cards, Top AppBar
-          titleMedium: base.titleMedium!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p15,
-            fontWeight: FontWeight.w600,
-            height: 1.6,
-          ),
+      /// The grams of one ingredient
+      displaySmall: display(base.displaySmall, _ingredientFigureSize, 1.2),
 
-          /// Button
-          titleSmall: base.titleSmall!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p14,
-            fontWeight: FontWeight.w600,
-            height: 1.6,
-          ),
+      /// Screen title
+      headlineLarge: display(base.headlineLarge, _screenTitleSize, 1.15),
 
-          // Body
-          bodyLarge: base.bodyLarge!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p15,
-            fontWeight: FontWeight.w500,
-            height: 1.6,
-          ),
+      /// Dialog title
+      headlineMedium: display(base.headlineMedium, _dialogTitleSize, 1.2),
 
-          /// Other Body
-          bodyMedium: base.bodyMedium!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p15,
-            fontWeight: FontWeight.w400,
-            height: 1.6,
-          ),
+      /// Section title
+      headlineSmall: display(base.headlineSmall, _sectionTitleSize, 1.3),
 
-          /// Prose under a name: a summary, a notice
-          bodySmall: base.bodySmall!.copyWith(
-            color: palette.onGroundSecondary,
-            fontSize: Sizes.p13,
-            fontWeight: FontWeight.w500,
-            height: 1.6,
-          ),
+      /// App bar title
+      titleLarge: text(base.titleLarge, Sizes.p17, FontWeight.w600),
 
-          // Label
-          /// RechercheBar, PlaceHolder, body cards...
-          labelLarge: base.labelLarge!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p14,
-            fontWeight: FontWeight.w400,
-            height: 1.6,
-          ),
+      titleMedium: text(base.titleMedium, Sizes.p16, FontWeight.w600),
 
-          /// Label Selected
-          labelMedium: base.labelMedium!.copyWith(
-            color: palette.onGround,
-            fontSize: Sizes.p13,
-            fontWeight: FontWeight.w800,
-            height: 1.6,
-          ),
+      titleSmall: text(base.titleSmall, Sizes.p15, FontWeight.w600),
 
-          /// Label Not Selected
-          labelSmall: base.labelSmall!.copyWith(
-            color: palette.onGroundTertiary,
-            fontSize: Sizes.p13,
-            fontWeight: FontWeight.w400,
-            height: 1.6,
-          ),
-        )
-        .apply(fontFamily: kDefaultFont);
+      /// An ingredient name, and what a field holds
+      bodyLarge: text(base.bodyLarge, Sizes.p16, FontWeight.w500),
+
+      bodyMedium: text(base.bodyMedium, Sizes.p15, FontWeight.w400),
+
+      /// Prose under a name: a summary, a notice
+      bodySmall: text(
+        base.bodySmall,
+        Sizes.p13,
+        FontWeight.w400,
+        color: palette.onGroundSecondary,
+      ),
+
+      /// Buttons
+      labelLarge: text(
+        base.labelLarge,
+        Sizes.p17,
+        FontWeight.w600,
+        height: _labelLineHeight,
+      ),
+
+      /// Segmented choices and tabs
+      labelMedium: text(
+        base.labelMedium,
+        Sizes.p15,
+        FontWeight.w500,
+        height: _labelLineHeight,
+      ),
+
+      /// Field labels and placeholders
+      labelSmall: text(
+        base.labelSmall,
+        Sizes.p13,
+        FontWeight.w500,
+        color: palette.onGroundTertiary,
+        height: _labelLineHeight,
+      ),
+    );
+  }
+
+  static FilledButtonThemeData _buildFilledButtonTheme(
+    AppPalette palette,
+    TextTheme textTheme,
+  ) {
+    return FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: palette.accent,
+        foregroundColor: palette.onAccent,
+        minimumSize: const Size(kMinInteractiveDimension, _buttonHeight),
+        shape: const StadiumBorder(),
+        textStyle: textTheme.labelLarge,
+      ),
+    );
+  }
+
+  static TextButtonThemeData _buildTextButtonTheme(
+    AppPalette palette,
+    TextTheme textTheme,
+  ) {
+    return TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: palette.onGround,
+        minimumSize: const Size(kMinInteractiveDimension, _buttonHeight),
+        shape: const StadiumBorder(),
+        textStyle: textTheme.labelLarge,
+      ),
+    );
   }
 
   static InputDecorationTheme _buildInputDecorationTheme(AppPalette palette) {
@@ -222,7 +257,7 @@ class MyTheme {
         borderSide: BorderSide(color: palette.onGroundTertiary),
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: palette.accent),
+        borderSide: BorderSide(color: palette.onGround),
       ),
     );
   }

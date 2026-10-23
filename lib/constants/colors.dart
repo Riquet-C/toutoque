@@ -13,9 +13,10 @@ import 'package:flutter/material.dart';
 
 /// Fixed on purpose: a failure and a success read the same in both schemes.
 const errorRed = Color(0xFFEB5757);
-const successGreen = Color(0xFF27AE60);
+const successGreen = Color(0xFF4E8A68);
 
 const _white = Color(0xFFFFFFFF);
+const _plum = Color(0xFF38213A);
 
 /// Ink laid on [errorRed], which stays dark in both schemes.
 const onErrorRed = Color(0xFF101216);
@@ -27,8 +28,10 @@ const double _kHoverOpacity = 0.08;
 const double _kFocusOpacity = 0.12;
 const double _kPressOpacity = 0.14;
 
-/// A neutral grey scale and one accent. The starter carries no identity of its
-/// own on purpose: a new project repaints these eight roles, and nothing else.
+/// Apricot and plum: a warm ground, plum ink, one apricot accent.
+///
+/// The light apricot is too pale to read on the ground (1.9:1): it only ever
+/// fills a surface that carries [onAccent], never text, an icon or an outline.
 ///
 /// One value per role in every scheme, so a role can never exist in one scheme
 /// and be missing in the other.
@@ -42,6 +45,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.onGroundTertiary,
     required this.accent,
     required this.onAccent,
+    required this.bowlRim,
+    required this.completed,
   });
 
   /// The page itself.
@@ -64,28 +69,36 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color accent;
   final Color onAccent;
 
+  /// The thick enamel-like rim around the meal being served, and nothing else.
+  final Color bowlRim;
+
+  /// What is done, like a meal already served.
+  final Color completed;
+
   static const light = AppPalette(
-    ground: Color(0xFFF7F7F8),
+    ground: Color(0xFFFFF6EC),
     raised: _white,
-    hairline: Color(0xFFE3E4E8),
-    onGround: Color(0xFF17181B),
-    onGroundSecondary: Color(0xFF4B4F58),
-    onGroundTertiary: Color(0xFF6B7280),
-    accent: Color(0xFF2563EB),
-    onAccent: _white,
+    hairline: Color(0xFFF0DCC6),
+    onGround: _plum,
+    onGroundSecondary: Color(0xFF5E4560),
+    onGroundTertiary: Color(0xFF7A627B),
+    accent: Color(0xFFF3A35B),
+    onAccent: _plum,
+    bowlRim: _plum,
+    completed: Color(0xFF3F7458),
   );
 
   static const dark = AppPalette(
-    ground: Color(0xFF131417),
-    raised: Color(0xFF1C1E22),
-    hairline: Color(0xFF2B2E34),
-    onGround: Color(0xFFECEDEF),
-    onGroundSecondary: Color(0xFFB3B7BE),
-    onGroundTertiary: Color(0xFF878C95),
-    // The light scheme's blue fails contrast on charcoal, so the dark one takes
-    // a lifted instance of it.
-    accent: Color(0xFF8AB4FF),
-    onAccent: Color(0xFF101216),
+    ground: Color(0xFF241823),
+    raised: Color(0xFF30212F),
+    hairline: Color(0xFF46334A),
+    onGround: Color(0xFFF7EAE6),
+    onGroundSecondary: Color(0xFFD5C0CF),
+    onGroundTertiary: Color(0xFFAD96A9),
+    accent: Color(0xFFF5AE6B),
+    onAccent: _plum,
+    bowlRim: Color(0xFFF5AE6B),
+    completed: Color(0xFF7DB896),
   );
 
   /// Hover, focus and press, for whatever paints them: the theme hands these to
@@ -106,6 +119,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? onGroundTertiary,
     Color? accent,
     Color? onAccent,
+    Color? bowlRim,
+    Color? completed,
   }) {
     return AppPalette(
       ground: ground ?? this.ground,
@@ -116,6 +131,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       onGroundTertiary: onGroundTertiary ?? this.onGroundTertiary,
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
+      bowlRim: bowlRim ?? this.bowlRim,
+      completed: completed ?? this.completed,
     );
   }
 
@@ -140,6 +157,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       )!,
       accent: Color.lerp(accent, other.accent, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      bowlRim: Color.lerp(bowlRim, other.bowlRim, t)!,
+      completed: Color.lerp(completed, other.completed, t)!,
     );
   }
 }
