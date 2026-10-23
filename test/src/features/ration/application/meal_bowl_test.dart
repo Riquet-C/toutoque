@@ -7,7 +7,7 @@ DailyRation _charlyRation({required int mealsPerDay}) {
   const repository = FeedingRepository();
   return DailyRation.compute(
     repository.planFor(mealsPerDay: mealsPerDay),
-    repository.foodChoice,
+    repository.foodChoiceWith(meat: repository.meats.first),
   );
 }
 

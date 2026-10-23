@@ -15,6 +15,10 @@ class RationSupply {
 
   RationLine get meat => dailyRation.meat.times(days);
 
+  /// What is cooked together, then shared out into one box a day.
+  List<RationLine> get homemadeLines =>
+      dailyRation.homemadeLines.map((line) => line.times(days)).toList();
+
   /// Foods without a price are left out of the total.
   int get rawCostCents => lines.map((line) => line.rawCostCents).nonNulls.sum;
 }

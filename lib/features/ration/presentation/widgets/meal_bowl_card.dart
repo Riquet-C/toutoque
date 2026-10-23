@@ -5,6 +5,7 @@ import '../../../../constants/colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/meal_bowl.dart';
 import 'gram_figure.dart';
+import 'weight_row.dart';
 
 /// Thick like the dark rim of an enamel bowl: the one bold mark of the app,
 /// kept for the meal being served.
@@ -37,7 +38,7 @@ class MealBowlCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _BowlTotal(grams: bowl.totalGrams),
-          _BowlRow(
+          WeightRow(
             name: l10n.bowlHomemade,
             hint: _foodList(bowl),
             grams: bowl.homemadeGrams,
@@ -105,54 +106,10 @@ class _BowlItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _BowlRow(
+    return WeightRow(
       name: item.food.name,
       grams: item.grams,
       decimals: item.food.category.weighingDecimals,
-    );
-  }
-}
-
-class _BowlRow extends StatelessWidget {
-  const _BowlRow({
-    required this.name,
-    required this.grams,
-    this.hint,
-    this.decimals = 0,
-  });
-
-  final String name;
-  final String? hint;
-  final double grams;
-  final int decimals;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final hint = this.hint;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Sizes.p4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: textTheme.bodyLarge),
-                if (hint != null) Text(hint, style: textTheme.bodySmall),
-              ],
-            ),
-          ),
-          GramFigure(
-            grams: grams,
-            decimals: decimals,
-            style: textTheme.displaySmall,
-          ),
-        ],
-      ),
     );
   }
 }

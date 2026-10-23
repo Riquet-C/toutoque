@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../constants/app_sizes.dart';
 import '../../constants/colors.dart';
+import '../../features/ration/presentation/batch_screen.dart';
 import '../../features/ration/presentation/today_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'my_tabs_provider.dart';
 
 enum MyTab {
   home,
+  batch,
   settings;
 
   static MyTab fromIndex(int index) {
@@ -25,6 +27,8 @@ enum MyTab {
     switch (this) {
       case MyTab.home:
         return TabInfo("assets/icons/tabbar/home.svg", l10n.tabHome, 25);
+      case MyTab.batch:
+        return TabInfo("assets/icons/tabbar/batch.svg", l10n.tabBatch, 25);
       case MyTab.settings:
         return TabInfo("assets/icons/tabbar/params.svg", l10n.tabSettings, 25);
     }
@@ -34,6 +38,8 @@ enum MyTab {
     switch (this) {
       case MyTab.home:
         return const TodayScreen();
+      case MyTab.batch:
+        return const BatchScreen();
       case MyTab.settings:
         return const SettingsScreen();
     }

@@ -7,6 +7,7 @@
   "errorGenericTitle": "Erreur",
 
   "tabHome": "Aujourd'hui",
+  "tabBatch": "Lot",
   "tabSettings": "Réglages",
 
   "settingsAppearanceSectionTitle": "Apparence",
@@ -48,5 +49,35 @@
   "dailySupplementsLabel": "Une fois par jour",
 
   "serveMeal": "Repas servi",
-  "allMealsServed": "Tous les repas sont servis"
+  "allMealsServed": "Tous les repas sont servis",
+
+  "batchTitle": "Préparer un lot",
+  "batchMeatLabel": "Viande achetée, poids cru",
+  "batchMeatHint": "0",
+  "batchEmpty": "Indique le poids de viande achetée pour savoir combien de jours de repas elle couvre.",
+  "batchDaysLabel": "{count, plural, =1{jour de repas.} other{jours de repas.}}",
+  "@batchDaysLabel": { "placeholders": { "count": { "type": "int" } } },
+  "batchLeftover": "Il restera {grams} g de {meat}.",
+  "@batchLeftover": {
+    "placeholders": {
+      "grams": { "type": "String" },
+      "meat": { "type": "String" }
+    }
+  },
+  "batchNotEnough": "Pas assez pour un jour\u00A0: il faut {grams} g de {meat} par jour, poids cru.",
+  "@batchNotEnough": {
+    "placeholders": {
+      "grams": { "type": "String" },
+      "meat": { "type": "String" }
+    }
+  },
+  "batchToCookTab": "À cuire",
+  "batchPerBoxTab": "Par boîte",
+  "batchToCookTitle": "À cuire à l'eau, sans sel",
+  "batchCookedHint": "Pesé cru, {grams} g après cuisson",
+  "@batchCookedHint": { "placeholders": { "grams": { "type": "String" } } },
+  "batchBoxTotal": "{count, plural, =1{Dans la boîte} other{Dans chacune des {count} boîtes}}",
+  "@batchBoxTotal": { "placeholders": { "count": { "type": "int" } } },
+  "batchPerBoxCookedLabel": "Poids après cuisson",
+  "batchPerBoxNote": "Les huiles, les compléments et les croquettes restent hors de la boîte\u00A0: ils se pèsent au moment du repas."
 }

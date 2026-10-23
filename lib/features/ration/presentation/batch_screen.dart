@@ -1,0 +1,253 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+import '../../../common/widgets/segmented_pills.dart';
+import '../../../constants/app_sizes.dart';
+import '../../../constants/colors.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../utils/grams.dart';
+import '../application/batch_plan.dart';
+import '../application/chosen_meat_provider.dart';
+import '../application/daily_ration_provider.dart';
+import '../data/feeding_repository.dart';
+import '../domain/food.dart';
+import 'widgets/batch_lists.dart';
+
+const _focusedBorderWidth = 2.0;
+
+/// Fits five digits of the large figure style.
+const _figureFieldWidth = 150.0;
+
+enum _BatchView { toCook, perBox }
+
+class BatchScreen extends HookConsumerWidget {
+  const BatchScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ration = ref.watch(dailyRationProvider);
+    final rawMeatGrams = useState<double?>(null);
+    final view = useState(_BatchView.toCook);
+    final meatGrams = rawMeatGrams.value;
+    final plan = meatGrams == null
+        ? null
+        : BatchPlan.of(ration, rawMeatGrams: meatGrams);
+    final meatName = ration.meat.food.name.toLowerCase();
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: kDefaultPaddingAll,
+          children: [
+            Text(
+              AppLocalizations.of(context)!.batchTitle,
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+            gapH16,
+            const _MeatPicker(),
+            gapH12,
+            _MeatField(onChanged: (grams) => rawMeatGrams.value = grams),
+            gapH24,
+            if (plan == null)
+              const _EmptyHint()
+            else if (!plan.coversOneDay)
+              _NotEnoughMeat(plan: plan, meatName: meatName)
+            else ...[
+              _DaysSummary(plan: plan, meatName: meatName),
+              gapH20,
+              _BatchViewPicker(
+                selected: view.value,
+                onSelected: (selected) => view.value = selected,
+              ),
+              gapH20,
+              switch (view.value) {
+                _BatchView.toCook => BatchToCookList(plan: plan),
+                _BatchView.perBox => BatchPerBoxList(plan: plan),
+              },
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Styled like the daily box total: a card with a large figure on the right,
+/// here the one the user types.
+class _MeatField extends HookWidget {
+  const _MeatField({required this.onChanged});
+
+  final ValueChanged<double?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final focusNode = useFocusNode();
+    final hasFocus = useListenableSelector(focusNode, () => focusNode.hasFocus);
+    final figureStyle = textTheme.displayMedium!;
+
+    return Material(
+      color: palette.raised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Sizes.p24),
+        side: hasFocus
+            ? BorderSide(color: palette.onGround, width: _focusedBorderWidth)
+            : BorderSide(color: palette.onGroundTertiary, width: Sizes.p1),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Sizes.p24),
+        onTap: focusNode.requestFocus,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Sizes.p24,
+            vertical: Sizes.p20,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.batchMeatLabel,
+                  style: textTheme.bodyMedium!.copyWith(
+                    color: palette.onGroundSecondary,
+                  ),
+                ),
+              ),
+              gapW12,
+              SizedBox(
+                width: _figureFieldWidth,
+                child: TextField(
+                  focusNode: focusNode,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  textAlign: TextAlign.end,
+                  style: figureStyle,
+                  decoration: InputDecoration.collapsed(
+                    hintText: l10n.batchMeatHint,
+                    hintStyle: figureStyle.copyWith(
+                      color: palette.onGroundTertiary,
+                    ),
+                  ),
+                  onChanged: (text) {
+                    final grams = double.tryParse(text);
+                    onChanged(grams == null || grams == 0 ? null : grams);
+                  },
+                ),
+              ),
+              Text('\u00A0${l10n.gramsUnit}', style: textTheme.labelMedium),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The meat found at the shop sets the batch, then every day's ration.
+class _MeatPicker extends ConsumerWidget {
+  const _MeatPicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meats = ref.watch(feedingRepositoryProvider).meats;
+
+    return SegmentedPills<Food>(
+      segments: [
+        for (final meat in meats) PillSegment(value: meat, label: meat.name),
+      ],
+      selected: ref.watch(chosenMeatProvider),
+      onSelected: ref.read(chosenMeatProvider.notifier).choose,
+    );
+  }
+}
+
+class _EmptyHint extends StatelessWidget {
+  const _EmptyHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      AppLocalizations.of(context)!.batchEmpty,
+      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+        color: context.palette.onGroundSecondary,
+      ),
+    );
+  }
+}
+
+class _NotEnoughMeat extends StatelessWidget {
+  const _NotEnoughMeat({required this.plan, required this.meatName});
+
+  final BatchPlan plan;
+  final String meatName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      AppLocalizations.of(
+        context,
+      )!.batchNotEnough(formatGrams(plan.dailyRawMeatGrams), meatName),
+      style: Theme.of(context).textTheme.bodyLarge,
+    );
+  }
+}
+
+class _DaysSummary extends StatelessWidget {
+  const _DaysSummary({required this.plan, required this.meatName});
+
+  final BatchPlan plan;
+  final String meatName;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text('${plan.days}', style: textTheme.displayLarge),
+        gapW12,
+        Expanded(
+          child: Text(
+            [
+              l10n.batchDaysLabel(plan.days),
+              if (plan.leftoverRawMeatGrams > 0)
+                l10n.batchLeftover(
+                  formatGrams(plan.leftoverRawMeatGrams),
+                  meatName,
+                ),
+            ].join('\n'),
+            style: textTheme.bodyLarge!.copyWith(
+              color: context.palette.onGroundSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BatchViewPicker extends StatelessWidget {
+  const _BatchViewPicker({required this.selected, required this.onSelected});
+
+  final _BatchView selected;
+  final ValueChanged<_BatchView> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return SegmentedPills<_BatchView>(
+      segments: [
+        PillSegment(value: _BatchView.toCook, label: l10n.batchToCookTab),
+        PillSegment(value: _BatchView.perBox, label: l10n.batchPerBoxTab),
+      ],
+      selected: selected,
+      onSelected: onSelected,
+    );
+  }
+}

@@ -12,6 +12,12 @@ const _hillsKibble = Food(
   rawKcalPer100g: 360,
   priceCentsPerKg: 668,
 );
+const _chicken = Food(
+  name: 'Poulet',
+  category: FoodCategory.meat,
+  rawKcalPer100g: 110,
+  cookedToRawWeightRatio: 0.75,
+);
 const _turkey = Food(
   name: 'Dinde',
   category: FoodCategory.meat,
@@ -103,8 +109,11 @@ class FeedingRepository {
     ],
   );
 
-  FoodChoice get foodChoice =>
-      const FoodChoice(meat: _turkey, starch: _rice, vegetable: _greenBeans);
+  /// Bought according to what the shop has, the first one by default.
+  List<Food> get meats => const [_turkey, _chicken];
+
+  FoodChoice foodChoiceWith({required Food meat}) =>
+      FoodChoice(meat: meat, starch: _rice, vegetable: _greenBeans);
 }
 
 @Riverpod(keepAlive: true)

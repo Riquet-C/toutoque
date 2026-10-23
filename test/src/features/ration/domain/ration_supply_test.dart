@@ -32,6 +32,14 @@ void main() {
       expect(kibble.rawGrams, matchesWorkbook(1440));
     });
 
+    test('homemadeLines keep only what is cooked together', () {
+      final [meat, starch, vegetable] = stock.batch.homemadeLines;
+
+      expect(meat.food, turkey);
+      expect(starch.servedGrams, matchesWorkbook(5651.895616));
+      expect(vegetable.servedGrams, matchesWorkbook(877.0490781));
+    });
+
     test('a batch day serves the dose of the ration, not the dose range', () {
       expect(
         stock.batch.lines.last.rawGrams / stock.fullDays,
