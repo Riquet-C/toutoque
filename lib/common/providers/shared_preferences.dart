@@ -26,6 +26,8 @@ enum SharedPreferencesKeys {
   themeMode,
   mealsPerDay,
   chosenMeat,
+  pantry,
+  shoppingDays,
 }
 
 final allowList = SharedPreferencesKeys.values.map((e) => e.name).toSet();

@@ -23,6 +23,23 @@ enum FoodCategory {
 
 enum WeightBasis { raw, cooked }
 
+enum PackageKind { bag, packet, jar, can, bottle }
+
+/// How a food is sold, to turn grams into something to put in the trolley.
+class Package {
+  const Package({
+    required this.kind,
+    required this.grams,
+    required this.sizeLabel,
+  });
+
+  final PackageKind kind;
+  final double grams;
+
+  /// As printed on the shelf, like "12 kg" or "50 cl".
+  final String sizeLabel;
+}
+
 class Food {
   const Food({
     required this.name,
@@ -30,6 +47,7 @@ class Food {
     required this.rawKcalPer100g,
     this.cookedToRawWeightRatio = 1,
     this.priceCentsPerKg,
+    this.package,
   });
 
   final String name;
@@ -42,6 +60,9 @@ class Food {
 
   /// Price of one kilogram as bought, before cooking.
   final int? priceCentsPerKg;
+
+  /// Absent for what is bought by weight, like meat.
+  final Package? package;
 
   double get cookedKcalPer100g => rawKcalPer100g / cookedToRawWeightRatio;
 

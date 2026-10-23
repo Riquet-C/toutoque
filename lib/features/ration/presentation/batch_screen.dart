@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../common/widgets/segmented_pills.dart';
+import '../../../common/widgets/toast.dart';
 import '../../../constants/app_sizes.dart';
 import '../../../constants/colors.dart';
 import '../../../l10n/app_localizations.dart';
@@ -11,6 +12,7 @@ import '../../../utils/grams.dart';
 import '../application/batch_plan.dart';
 import '../application/chosen_meat_provider.dart';
 import '../application/daily_ration_provider.dart';
+import '../application/pantry_controller.dart';
 import '../data/feeding_repository.dart';
 import '../domain/food.dart';
 import 'widgets/batch_lists.dart';
@@ -66,6 +68,8 @@ class BatchScreen extends HookConsumerWidget {
                 _BatchView.toCook => BatchToCookList(plan: plan),
                 _BatchView.perBox => BatchPerBoxList(plan: plan),
               },
+              gapH24,
+              _BatchPreparedButton(plan: plan),
             ],
           ],
         ),
@@ -225,6 +229,37 @@ class _DaysSummary extends StatelessWidget {
               color: context.palette.onGroundSecondary,
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BatchPreparedButton extends ConsumerWidget {
+  const _BatchPreparedButton({required this.plan});
+
+  final BatchPlan plan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: () async {
+            await ref
+                .read(pantryControllerProvider.notifier)
+                .recordBatchPrepared(plan);
+            showToast(title: l10n.batchPreparedToast(plan.days));
+          },
+          child: Text(l10n.batchPrepared),
+        ),
+        gapH8,
+        Text(
+          l10n.batchPreparedHint,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
