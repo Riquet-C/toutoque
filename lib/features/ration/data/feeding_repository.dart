@@ -1,0 +1,111 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../domain/daily_ration.dart';
+import '../domain/food.dart';
+import '../domain/vet_recipe.dart';
+
+part 'feeding_repository.g.dart';
+
+const _hillsKibble = Food(
+  name: "Croquettes Hill's i/d",
+  category: FoodCategory.kibble,
+  rawKcalPer100g: 360,
+  priceCentsPerKg: 668,
+);
+const _turkey = Food(
+  name: 'Dinde',
+  category: FoodCategory.meat,
+  rawKcalPer100g: 105,
+  cookedToRawWeightRatio: 0.75,
+  priceCentsPerKg: 997,
+);
+const _rice = Food(
+  name: 'Riz',
+  category: FoodCategory.starch,
+  rawKcalPer100g: 350,
+  cookedToRawWeightRatio: 2.8,
+  priceCentsPerKg: 154,
+);
+const _pasta = Food(
+  name: 'Pâtes',
+  category: FoodCategory.starch,
+  rawKcalPer100g: 355,
+  cookedToRawWeightRatio: 2.75,
+);
+const _greenBeans = Food(
+  name: 'Haricots verts',
+  category: FoodCategory.vegetable,
+  rawKcalPer100g: 25,
+  priceCentsPerKg: 250,
+);
+const _rapeseedOil = Food(
+  name: 'Huile de colza',
+  category: FoodCategory.oil,
+  rawKcalPer100g: 900,
+  priceCentsPerKg: 300,
+);
+const _salmonOil = Food(
+  name: 'Huile de saumon',
+  category: FoodCategory.oil,
+  rawKcalPer100g: 900,
+  priceCentsPerKg: 1900,
+);
+const _vitI5 = Food(
+  name: "Vit'i5",
+  category: FoodCategory.supplement,
+  rawKcalPer100g: 0,
+  priceCentsPerKg: 5475,
+);
+const _taurine = Food(
+  name: 'Taurine',
+  category: FoodCategory.supplement,
+  rawKcalPer100g: 0,
+);
+const _lCarnitine = Food(
+  name: 'L-carnitine',
+  category: FoodCategory.supplement,
+  rawKcalPer100g: 0,
+);
+
+/// Recipe 2 of the vet's email, with the oils she asked to add. Vit'i5 is
+/// lowered from the prescribed 24 g, above the brand's dose, because kibble
+/// already brings part of the minerals.
+const _vetRecipe = VetRecipe(
+  name: 'Ration 2',
+  meat: Portion(food: _turkey, grams: 400, basis: WeightBasis.cooked),
+  starch: Portion(food: _pasta, grams: 780, basis: WeightBasis.cooked),
+  vegetable: Portion(food: _greenBeans, grams: 125, basis: WeightBasis.cooked),
+  oils: [
+    Portion(food: _rapeseedOil, grams: 20),
+    Portion(food: _salmonOil, grams: 5),
+  ],
+  supplement: Portion(food: _vitI5, grams: 7),
+);
+
+/// The intake Charly tolerates without regurgitating: more volume is not an
+/// option for him, whatever the formulas say.
+const _dailyEnergyTarget = 1498.0;
+
+/// Charly is the only dog until the data moves to Firestore.
+class FeedingRepository {
+  const FeedingRepository();
+
+  String get dogName => 'Charly';
+
+  FeedingPlan planFor({required int mealsPerDay}) => FeedingPlan(
+    dailyEnergyTarget: _dailyEnergyTarget,
+    recipe: _vetRecipe,
+    mealsPerDay: mealsPerDay,
+    kibble: const Portion(food: _hillsKibble, grams: 120),
+    fixedDoseSupplements: const [
+      Portion(food: _taurine, grams: 1),
+      Portion(food: _lCarnitine, grams: 2.5),
+    ],
+  );
+
+  FoodChoice get foodChoice =>
+      const FoodChoice(meat: _turkey, starch: _rice, vegetable: _greenBeans);
+}
+
+@Riverpod(keepAlive: true)
+FeedingRepository feedingRepository(Ref ref) => const FeedingRepository();

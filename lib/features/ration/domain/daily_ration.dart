@@ -195,6 +195,12 @@ class DailyRation {
 
   double get totalEnergy => lines.map((line) => line.energy).sum;
 
+  /// Cooked together and frozen as one box a day.
+  List<RationLine> get homemadeLines => [meat, starch, vegetable];
+
+  double get homemadeServedGrams =>
+      homemadeLines.map((line) => line.servedGrams).sum;
+
   double servedGramsPerMeal(RationLine line) => line.servedGrams / mealsPerDay;
 
   double rawMeatGramsPerKgBodyWeight(double bodyWeightKg) =>

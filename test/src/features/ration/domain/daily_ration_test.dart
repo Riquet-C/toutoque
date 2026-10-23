@@ -81,6 +81,18 @@ void main() {
     );
   });
 
+  test('homemadeServedGrams adds up what goes in the daily box', () {
+    expect(ration.homemadeLines, [
+      ration.meat,
+      ration.starch,
+      ration.vegetable,
+    ]);
+    expect(
+      ration.homemadeServedGrams,
+      matchesWorkbook(233.8797542 + 470.9913013 + 73.08742318),
+    );
+  });
+
   test('rawMeatGramsPerKgBodyWeight matches Ration!B41', () {
     expect(
       ration.rawMeatGramsPerKgBodyWeight(charlyBodyWeightKg),

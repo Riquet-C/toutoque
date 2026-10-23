@@ -13,5 +13,40 @@
   "settingsThemeSystem": "Système",
   "settingsThemeLight": "Clair",
   "settingsThemeDark": "Sombre",
-  "settingsThemeHint": "Par défaut, l'app suit le réglage de ton téléphone."
+  "settingsThemeHint": "Par défaut, l'app suit le réglage de ton téléphone.",
+
+  "todayTitleSingle": "Le repas de {dogName}",
+  "@todayTitleSingle": { "placeholders": { "dogName": { "type": "String" } } },
+  "todayTitleMorning": "Matin pour {dogName}",
+  "@todayTitleMorning": { "placeholders": { "dogName": { "type": "String" } } },
+  "todayTitleNoon": "Midi pour {dogName}",
+  "@todayTitleNoon": { "placeholders": { "dogName": { "type": "String" } } },
+  "todayTitleEvening": "Soir pour {dogName}",
+  "@todayTitleEvening": { "placeholders": { "dogName": { "type": "String" } } },
+  "todaySubtitle": "Repas {index} sur {count}, {date}",
+  "@todaySubtitle": {
+    "placeholders": {
+      "index": { "type": "int" },
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+
+  "mealSingle": "Repas",
+  "mealMorning": "Matin",
+  "mealNoon": "Midi",
+  "mealEvening": "Soir",
+  "mealServed": "{meal}, servi",
+  "@mealServed": { "placeholders": { "meal": { "type": "String" } } },
+
+  "bowlTitle": "Dans la gamelle",
+  "bowlHomemade": "Préparation maison",
+  "bowlAfterCooking": "Sur la ration tiède, jamais chaude",
+  "gramsUnit": "g",
+  "gramsWithUnit": "{grams}\u00A0g",
+  "@gramsWithUnit": { "placeholders": { "grams": { "type": "String" } } },
+  "dailySupplementsLabel": "Une fois par jour",
+
+  "serveMeal": "Repas servi",
+  "allMealsServed": "Tous les repas sont servis"
 }

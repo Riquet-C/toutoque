@@ -24,6 +24,7 @@ enum SharedPreferencesKeys {
   notificationPushStatus,
   notificationToken,
   themeMode,
+  mealsPerDay,
 }
 
 final allowList = SharedPreferencesKeys.values.map((e) => e.name).toSet();

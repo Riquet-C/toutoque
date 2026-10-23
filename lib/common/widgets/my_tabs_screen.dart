@@ -7,7 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../constants/app_sizes.dart';
 import '../../constants/colors.dart';
-import '../../features/home/presentation/home.dart';
+import '../../features/ration/presentation/today_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../utils/widget_utils.dart';
@@ -33,7 +33,7 @@ enum MyTab {
   Widget get screen {
     switch (this) {
       case MyTab.home:
-        return const HomeView();
+        return const TodayScreen();
       case MyTab.settings:
         return const SettingsScreen();
     }
