@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction visuelle : émail et moutarde, v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --phone-width: 390px;
+    --phone-height: 844px;
+  }
+
+  .light {
+    --ground: #FBF8F3;
+    --raised: #FFFFFF;
+    --hairline: #EADFCF;
+    --on-ground: #2E2019;
+    --on-ground-secondary: #5F4C3F;
+    --on-ground-tertiary: #7C6A5C;
+    --accent: #E3A72F;
+    --on-accent: #2E2019;
+    --rim: #2E2019;
+    --done: #3F7458;
+  }
+
+  .dark {
+    --ground: #1E1713;
+    --raised: #2A201B;
+    --hairline: #3D3029;
+    --on-ground: #F4EBDF;
+    --on-ground-secondary: #CDBDAD;
+    --on-ground-tertiary: #A69484;
+    --accent: #EDB54A;
+    --on-accent: #2E2019;
+    --rim: #EDB54A;
+    --done: #7DB896;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #D8D2C9;
+    display: flex;
+    gap: 40px;
+    padding: 40px;
+    align-items: flex-start;
+    font-family: 'Hanken Grotesk', sans-serif;
+  }
+
+  .phone {
+    width: var(--phone-width);
+    height: var(--phone-height);
+    border-radius: 48px;
+    background: var(--ground);
+    color: var(--on-ground);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 0 10px #15110E;
+  }
+
+  .status-bar {
+    height: 54px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 32px 8px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .screen {
+    flex: 1;
+    padding: 12px 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+  }
+
+  .greeting {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mascot {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px dashed var(--on-ground-tertiary);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    color: var(--on-ground-tertiary);
+    text-align: center;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .display {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    color: var(--on-ground-secondary);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .meals {
+    display: flex;
+    gap: 8px;
+  }
+
+  .meal {
+    flex: 1;
+    height: 44px;
+    border-radius: 22px;
+    border: 1.5px solid var(--hairline);
+    background: transparent;
+    color: var(--on-ground-secondary);
+    font: 500 15px 'Hanken Grotesk', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .meal.done { color: var(--done); border-color: transparent; }
+  .meal.current {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  /* The signature: an enamel bowl rim around the meal being served. */
+  .bowl {
+    border: 3px solid var(--rim);
+    border-radius: 32px;
+    background: var(--raised);
+    padding: 22px 22px 18px;
+  }
+
+  .bowl-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--hairline);
+    margin-bottom: 6px;
+  }
+
+  .bowl-total .label { font-size: 15px; color: var(--on-ground-secondary); }
+  .bowl-total .value { font-size: 44px; line-height: 1; }
+  .bowl-total .unit { font-size: 22px; margin-left: 4px; }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 0;
+  }
+
+  .row .name { font-size: 16px; font-weight: 500; }
+  .row .hint { display: block; font-size: 13px; color: var(--on-ground-tertiary); font-weight: 400; margin-top: 2px; }
+  .row .grams { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .row .grams small { font-size: 15px; font-weight: 500; margin-left: 3px; }
+
+  .group-note {
+    font-size: 13px;
+    color: var(--on-ground-secondary);
+    padding: 12px 0 2px;
+    border-top: 1.5px dashed var(--hairline);
+    margin-top: 6px;
+  }
+
+  .daily {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 15px;
+    color: var(--on-ground-secondary);
+  }
+
+  .daily strong { color: var(--on-ground); font-weight: 600; }
+
+  .primary {
+    height: 54px;
+    border-radius: 27px;
+    border: none;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 600 17px 'Hanken Grotesk', sans-serif;
+    width: 100%;
+  }
+
+  .tabs {
+    height: 84px;
+    border-top: 1.5px solid var(--hairline);
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding-top: 10px;
+    background: var(--ground);
+  }
+
+  .tab {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--on-ground-tertiary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active { color: var(--on-ground); font-weight: 600; }
+  .tab.active svg { stroke: var(--on-ground); }
+  .tab.active .icon-wrap { background: var(--accent); }
+  .icon-wrap { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; }
+
+  .field {
+    background: var(--raised);
+    border: 1.5px solid var(--hairline);
+    border-radius: 18px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .field .label { font-size: 13px; color: var(--on-ground-tertiary); display: block; }
+  .field .value { font-size: 17px; font-weight: 600; }
+  .field .change { font-size: 15px; font-weight: 600; color: var(--on-ground); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  .days {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .days .value { font-size: 72px; line-height: 0.9; }
+  .days .text { font-size: 17px; color: var(--on-ground-secondary); line-height: 1.35; }
+
+  .section-title { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; }
+
+  .portion {
+    background: var(--raised);
+    border-radius: 24px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .portion .label { font-size: 15px; color: var(--on-ground-secondary); line-height: 1.4; }
+  .portion .value { font-size: 40px; line-height: 1; }
+  .portion .unit { font-size: 20px; margin-left: 4px; }
+
+  .list .row { border-bottom: 1px solid var(--hairline); padding: 12px 0; }
+  .list .row:last-child { border-bottom: none; }
+  .list .row .grams { font-size: 22px; }
+
+  .segmented {
+    display: flex;
+    background: var(--raised);
+    border: 1.5px solid var(--hairline);
+    border-radius: 24px;
+    padding: 4px;
+  }
+
+  .segmented span {
+    flex: 1;
+    height: 38px;
+    border-radius: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--on-ground-secondary);
+  }
+
+  .segmented span.active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+  .setting { display: flex; flex-direction: column; gap: 10px; }
+  .setting .help { font-size: 13px; color: var(--on-ground-tertiary); line-height: 1.4; }
+
+  .settings-list { background: var(--raised); border-radius: 24px; padding: 4px 20px; }
+  .settings-list .row { border-bottom: 1px solid var(--hairline); padding: 14px 0; align-items: center; }
+  .settings-list .row:last-child { border-bottom: none; }
+  .settings-list .value { font-size: 16px; font-weight: 600; }
+  .muted-note { font-size: 13px; color: var(--on-ground-tertiary); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="phone light">
+  <div class="status-bar"><span>8:12</span><span>●●●</span></div>
+  <div class="screen">
+    <div class="greeting">
+      <div class="mascot">mascotte<br>Rive</div>
+      <div>
+        <h1>Matin pour Charly</h1>
+        <p class="subtitle">Repas 1 sur 2, vendredi 23 octobre</p>
+      </div>
+    </div>
+
+    <div class="meals">
+      <span class="meal current">Matin</span>
+      <span class="meal">Soir</span>
+    </div>
+
+    <div class="bowl">
+      <div class="bowl-total">
+        <span class="label">Dans la gamelle</span>
+        <span class="display value">458<span class="unit">g</span></span>
+      </div>
+      <div class="row"><span class="name">Préparation maison<span class="hint">Une demi-boîte</span></span><span class="grams">389<small>g</small></span></div>
+      <div class="row"><span class="name">Croquettes Hill's i/d</span><span class="grams">60<small>g</small></span></div>
+      <p class="group-note">Sur la ration tiède, jamais chaude</p>
+      <div class="row"><span class="name">Huile de colza</span><span class="grams">5,8<small>g</small></span></div>
+      <div class="row"><span class="name">Huile de saumon</span><span class="grams">1,5<small>g</small></span></div>
+      <div class="row"><span class="name">Vit'i5</span><span class="grams">2,0<small>g</small></span></div>
+    </div>
+
+    <div class="daily"><span>Une fois par jour</span><strong>Taurine 2 gél., L-carnitine 5 gél.</strong></div>
+
+    <button class="primary">Repas servi</button>
+  </div>
+  <nav class="tabs">
+    <span class="tab active"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 12a7 7 0 0 0 14 0"/><path d="M9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg></span>Aujourd'hui</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 6h8"/></svg></span>Lot</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>Courses</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>Réglages</span>
+  </nav>
+</div>
+
+<div class="phone light">
+  <div class="status-bar"><span>10:30</span><span>●●●</span></div>
+  <div class="screen">
+    <h1>Préparer un lot</h1>
+
+    <div class="field">
+      <span><span class="label">Viande achetée, poids cru</span><span class="value">4 000 g de dinde</span></span>
+      <span class="change">Modifier</span>
+    </div>
+
+    <div class="days">
+      <span class="display value">12</span>
+      <span class="text">jours de repas.<br>Il restera 258 g de dinde.</span>
+    </div>
+
+    <div class="segmented"><span class="active">À cuire</span><span>Par boîte</span></div>
+
+    <div>
+      <p class="section-title">À cuire à l'eau, sans sel</p>
+      <div class="list">
+        <div class="row"><span class="name">Dinde, poids cru<span class="hint">2 807 g une fois cuite</span></span><span class="grams">3 742<small>g</small></span></div>
+        <div class="row"><span class="name">Riz, poids cru<span class="hint">5 652 g une fois cuit</span></span><span class="grams">2 019<small>g</small></span></div>
+        <div class="row"><span class="name">Haricots verts</span><span class="grams">877<small>g</small></span></div>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 12a7 7 0 0 0 14 0"/><path d="M9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg></span>Aujourd'hui</span>
+    <span class="tab active"><span class="icon-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 6h8"/></svg></span>Lot</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>Courses</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>Réglages</span>
+  </nav>
+</div>
+
+<div class="phone light">
+  <div class="status-bar"><span>11:45</span><span>●●●</span></div>
+  <div class="screen">
+    <h1>Préparer un lot</h1>
+
+    <div class="field">
+      <span><span class="label">Viande achetée, poids cru</span><span class="value">4 000 g de dinde</span></span>
+      <span class="change">Modifier</span>
+    </div>
+
+    <div class="days">
+      <span class="display value">12</span>
+      <span class="text">jours de repas.<br>Il restera 258 g de dinde.</span>
+    </div>
+
+    <div class="segmented"><span>À cuire</span><span class="active">Par boîte</span></div>
+
+    <div class="portion">
+      <span class="label">Dans chacune<br>des 12 boîtes</span>
+      <span class="display value">778<span class="unit">g</span></span>
+    </div>
+
+    <div class="list">
+      <div class="row"><span class="name">Dinde cuite</span><span class="grams">234<small>g</small></span></div>
+      <div class="row"><span class="name">Riz cuit</span><span class="grams">471<small>g</small></span></div>
+      <div class="row"><span class="name">Haricots verts</span><span class="grams">73<small>g</small></span></div>
+    </div>
+
+    <p class="muted-note">Les huiles, le Vit'i5 et les croquettes restent hors de la boîte&nbsp;: ils se pèsent au moment du repas.</p>
+  </div>
+  <nav class="tabs">
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 12a7 7 0 0 0 14 0"/><path d="M9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg></span>Aujourd'hui</span>
+    <span class="tab active"><span class="icon-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 6h8"/></svg></span>Lot</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>Courses</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>Réglages</span>
+  </nav>
+</div>
+
+<div class="phone light">
+  <div class="status-bar"><span>21:05</span><span>●●●</span></div>
+  <div class="screen">
+    <h1>Réglages</h1>
+
+    <div class="setting">
+      <p class="section-title">Repas par jour</p>
+      <div class="segmented"><span>1</span><span class="active">2</span><span>3</span></div>
+      <p class="help">Avec 2 repas, chaque gamelle pèse 458 g. Avec 3, elle pèse 305 g.</p>
+    </div>
+
+    <div class="setting">
+      <p class="section-title">Charly</p>
+      <div class="settings-list">
+        <div class="row"><span class="name">Objectif par jour</span><span class="value">1 498 kcal</span></div>
+        <div class="row"><span class="name">Poids idéal</span><span class="value">28,2 kg</span></div>
+        <div class="row"><span class="name">Croquettes par jour</span><span class="value">120 g</span></div>
+        <div class="row"><span class="name">Recette de la véto</span><span class="value">Ration 2</span></div>
+      </div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M3 12h18M5 12a7 7 0 0 0 14 0"/><path d="M9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg></span>Aujourd'hui</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M8 6h8"/></svg></span>Lot</span>
+    <span class="tab"><span class="icon-wrap"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>Courses</span>
+    <span class="tab active"><span class="icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>Réglages</span>
+  </nav>
+</div>
+
+</body>
+</html>
