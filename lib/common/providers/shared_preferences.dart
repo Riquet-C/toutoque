@@ -28,6 +28,7 @@ enum SharedPreferencesKeys {
   chosenMeat,
   pantry,
   shoppingDays,
+  rationSettings,
 }
 
 final allowList = SharedPreferencesKeys.values.map((e) => e.name).toSet();

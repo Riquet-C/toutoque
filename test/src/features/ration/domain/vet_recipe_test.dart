@@ -27,6 +27,26 @@ void main() {
     });
   });
 
+  test('energyShareOf matches Recettes véto!C29:C31', () {
+    expect(recipe2.energyShareOf(recipe2.meat), matchesWorkbook(0.3504031627));
+    expect(
+      recipe2.energyShareOf(recipe2.starch),
+      matchesWorkbook(0.6300430893),
+    );
+    expect(
+      recipe2.energyShareOf(recipe2.vegetable),
+      matchesWorkbook(0.01955374792),
+    );
+  });
+
+  test('withSupplementGrams only changes the supplement dose', () {
+    final lowered = recipe2.withSupplementGrams(7);
+
+    expect(lowered.supplement.grams, 7);
+    expect(lowered.supplement.food, recipe2.supplement.food);
+    expect(lowered.totalEnergy, matchesWorkbook(recipe2.totalEnergy));
+  });
+
   test('meatShareOfMeatAndStarch matches Ration!B15', () {
     expect(recipe2.meatShareOfMeatAndStarch, matchesWorkbook(0.3573915061));
   });

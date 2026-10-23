@@ -136,8 +136,67 @@
   "restockWeightLabel": "Poids racheté",
   "restockCorrectLabel": "J'en ai en ce moment",
   "restockAdd": "Ajouter au stock",
-  "restockSave": "Enregistrer",
+  "save": "Enregistrer",
   "stepperDecrease": "Retirer un",
   "stepperIncrease": "Ajouter un",
-  "freezerSheetTitle": "Boîtes au congélateur"
+  "freezerSheetTitle": "Boîtes au congélateur",
+
+  "settingsTitle": "Réglages",
+  "settingsRationTitle": "Ma ration",
+  "settingsTarget": "Objectif par jour",
+  "settingsKibble": "Croquettes par jour",
+  "settingsSupplement": "{food} dans la recette",
+  "@settingsSupplement": { "placeholders": { "food": { "type": "String" } } },
+  "settingsSupplementHint": "Prescrit\u00A0: {grams}",
+  "@settingsSupplementHint": { "placeholders": { "grams": { "type": "String" } } },
+  "settingsMealsPerDay": "Repas par jour",
+  "settingsMealsPerDayHint": "Chaque gamelle pèse {grams}.",
+  "@settingsMealsPerDayHint": { "placeholders": { "grams": { "type": "String" } } },
+  "settingsSeeRecipe": "Voir ma recette",
+  "settingsSeeRecipeHint": "La prescription de la véto et ce que l'appli en fait",
+  "settingsTargetTooLow": "L'objectif doit dépasser l'énergie des croquettes, {kcal}.",
+  "@settingsTargetTooLow": { "placeholders": { "kcal": { "type": "String" } } },
+  "settingsKibbleTooHigh": "Les croquettes ne peuvent pas couvrir tout l'objectif\u00A0: {grams} au plus.",
+  "@settingsKibbleTooHigh": { "placeholders": { "grams": { "type": "String" } } },
+  "kcalUnit": "kcal",
+  "kcalWithUnit": "{kcal}\u00A0kcal",
+  "@kcalWithUnit": { "placeholders": { "kcal": { "type": "String" } } },
+
+  "recipeTitle": "Ma recette",
+  "recipeSubtitle": "Prescription de la vétérinaire, {name}, pour une journée 100\u00A0% maison.",
+  "@recipeSubtitle": { "placeholders": { "name": { "type": "String" } } },
+  "recipePrescribedTitle": "Prescrit",
+  "recipeCookedWeight": "Poids cuit",
+  "recipeRawWeight": "Poids cru",
+  "recipeYourDose": "Tu en mets {grams}",
+  "@recipeYourDose": { "placeholders": { "grams": { "type": "String" } } },
+  "recipeDailyTitle": "Une fois par jour",
+  "recipeInstructionsTitle": "Consignes",
+  "recipeAppTitle": "Ce que fait l'appli",
+  "recipeAppEnergy": "La recette apporte {total}\u00A0: {foods} pour les aliments, {oils} pour les huiles.",
+  "@recipeAppEnergy": {
+    "placeholders": {
+      "total": { "type": "String" },
+      "foods": { "type": "String" },
+      "oils": { "type": "String" }
+    }
+  },
+  "recipeAppScaling": "Ton objectif est de {target}, dont {kibble} apportées par les croquettes. Il reste {homemade} pour la ration maison\u00A0: la recette est ajustée à {percent}\u00A0%.",
+  "@recipeAppScaling": {
+    "placeholders": {
+      "target": { "type": "String" },
+      "kibble": { "type": "String" },
+      "homemade": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "recipeAppShares": "La répartition de l'énergie entre aliments est gardée\u00A0: viande {meat}\u00A0%, féculent {starch}\u00A0%, légume {vegetable}\u00A0%. C'est ce qui permet de changer de viande sans déséquilibrer la ration.",
+  "@recipeAppShares": {
+    "placeholders": {
+      "meat": { "type": "int" },
+      "starch": { "type": "int" },
+      "vegetable": { "type": "int" }
+    }
+  },
+  "recipeAppSupplements": "Les huiles et le complément suivent le même ajustement. Les compléments donnés une fois par jour restent à dose entière."
 }

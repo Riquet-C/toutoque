@@ -46,7 +46,7 @@ class FreezerSheet extends HookConsumerWidget {
                   .setFreezerBoxes(boxes.value);
               if (context.mounted) Navigator.of(context).pop();
             },
-            child: Text(l10n.restockSave),
+            child: Text(l10n.save),
           ),
         ],
       ),

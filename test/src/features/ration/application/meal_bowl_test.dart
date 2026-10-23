@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 DailyRation _charlyRation({required int mealsPerDay}) {
   const repository = FeedingRepository();
   return DailyRation.compute(
-    repository.planFor(mealsPerDay: mealsPerDay),
+    repository.planFor(repository.defaultSettings, mealsPerDay: mealsPerDay),
     repository.foodChoiceWith(meat: repository.meats.first),
   );
 }

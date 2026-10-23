@@ -1,38 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../constants/app_sizes.dart';
-import '../../../../constants/colors.dart';
-import '../../../../l10n/app_localizations.dart';
+import '../../constants/app_sizes.dart';
+import '../../constants/colors.dart';
 
-/// A weight typed in grams, shown as large as the figures it changes.
-class GramsField extends StatelessWidget {
-  const GramsField({
+/// A whole number typed with its unit, shown as large as the figures it
+/// changes.
+class NumberField extends StatelessWidget {
+  const NumberField({
     super.key,
     required this.label,
+    required this.unit,
     required this.onChanged,
-    this.initialGrams,
+    this.initialValue,
+    this.errorText,
   });
 
   final String label;
+  final String unit;
   final ValueChanged<double?> onChanged;
-  final double? initialGrams;
+  final double? initialValue;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final initialGrams = this.initialGrams;
+    final initialValue = this.initialValue;
 
     return TextFormField(
-      initialValue: initialGrams?.round().toString(),
+      initialValue: initialValue?.round().toString(),
       autofocus: true,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       style: textTheme.displaySmall,
       decoration: InputDecoration(
         labelText: label,
-        suffixText: AppLocalizations.of(context)!.gramsUnit,
+        suffixText: unit,
+        errorText: errorText,
+        errorMaxLines: 3,
         filled: true,
         fillColor: palette.raised,
         border: OutlineInputBorder(

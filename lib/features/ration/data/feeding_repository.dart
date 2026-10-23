@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/daily_ration.dart';
 import '../domain/food.dart';
+import '../domain/ration_settings.dart';
 import '../domain/vet_recipe.dart';
 
 part 'feeding_repository.g.dart';
@@ -87,9 +88,7 @@ const _lCarnitine = Food(
   rawKcalPer100g: 0,
 );
 
-/// Recipe 2 of the vet's email, with the oils she asked to add. Vit'i5 is
-/// lowered from the prescribed 24 g, above the brand's dose, because kibble
-/// already brings part of the minerals.
+/// Recipe 2 of the vet's email, with the oils she asked to add.
 const _vetRecipe = VetRecipe(
   name: 'Ration 2',
   meat: Portion(food: _turkey, grams: 400, basis: WeightBasis.cooked),
@@ -99,12 +98,18 @@ const _vetRecipe = VetRecipe(
     Portion(food: _rapeseedOil, grams: 20),
     Portion(food: _salmonOil, grams: 5),
   ],
-  supplement: Portion(food: _vitI5, grams: 7),
+  supplement: Portion(food: _vitI5, grams: 24),
 );
 
-/// The intake Charly tolerates without regurgitating: more volume is not an
-/// option for him, whatever the formulas say.
-const _dailyEnergyTarget = 1498.0;
+/// 1498 kcal is the intake Charly tolerates without regurgitating: more
+/// volume is not an option for him, whatever the formulas say. Vit'i5 is
+/// lowered from the prescribed 24 g, above the brand's dose, because kibble
+/// already brings part of the minerals.
+const _defaultSettings = RationSettings(
+  dailyEnergyTarget: 1498,
+  kibbleGramsPerDay: 120,
+  supplementGrams: 7,
+);
 
 /// Charly is the only dog until the data moves to Firestore.
 class FeedingRepository {
@@ -112,16 +117,28 @@ class FeedingRepository {
 
   String get dogName => 'Charly';
 
-  FeedingPlan planFor({required int mealsPerDay}) => FeedingPlan(
-    dailyEnergyTarget: _dailyEnergyTarget,
-    recipe: _vetRecipe,
-    mealsPerDay: mealsPerDay,
-    kibble: const Portion(food: _hillsKibble, grams: 120),
-    fixedDoseSupplements: const [
-      Portion(food: _taurine, grams: 1),
-      Portion(food: _lCarnitine, grams: 2.5),
-    ],
-  );
+  /// As written in the vet's email.
+  VetRecipe get vetRecipe => _vetRecipe;
+
+  List<String> get vetInstructions => const [
+    "Tout cuire à l'eau.",
+    'Les haricots verts peuvent être remplacés par 125\u00A0g de petits '
+        'pois carottes égouttés.',
+  ];
+
+  RationSettings get defaultSettings => _defaultSettings;
+
+  FeedingPlan planFor(RationSettings settings, {required int mealsPerDay}) =>
+      FeedingPlan(
+        dailyEnergyTarget: settings.dailyEnergyTarget,
+        recipe: _vetRecipe.withSupplementGrams(settings.supplementGrams),
+        mealsPerDay: mealsPerDay,
+        kibble: Portion(food: _hillsKibble, grams: settings.kibbleGramsPerDay),
+        fixedDoseSupplements: const [
+          Portion(food: _taurine, grams: 1),
+          Portion(food: _lCarnitine, grams: 2.5),
+        ],
+      );
 
   /// Bought according to what the shop has, the first one by default.
   List<Food> get meats => const [_turkey, _chicken];

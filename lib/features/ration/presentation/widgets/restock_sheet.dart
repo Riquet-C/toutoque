@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../common/widgets/count_stepper.dart';
+import '../../../../common/widgets/number_field.dart';
 import '../../../../common/widgets/segmented_pills.dart';
 import '../../../../constants/app_sizes.dart';
 import '../../../../constants/colors.dart';
@@ -12,7 +13,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/pantry_controller.dart';
 import '../../domain/shopping_list.dart';
 import '../purchase_labels.dart';
-import 'grams_field.dart';
 
 enum _RestockMode { bought, correct }
 
@@ -119,8 +119,9 @@ class _BoughtForm extends HookWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (byWeight.value || package == null)
-          GramsField(
+          NumberField(
             label: l10n.restockWeightLabel,
+            unit: l10n.gramsUnit,
             onChanged: (value) => grams.value = value,
           )
         else
@@ -164,15 +165,16 @@ class _CorrectForm extends HookWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GramsField(
+        NumberField(
           label: l10n.restockCorrectLabel,
-          initialGrams: currentGrams,
+          unit: l10n.gramsUnit,
+          initialValue: currentGrams,
           onChanged: (typed) => grams.value = typed,
         ),
         gapH16,
         FilledButton(
           onPressed: value == null ? null : () => onSave(value),
-          child: Text(l10n.restockSave),
+          child: Text(l10n.save),
         ),
       ],
     );

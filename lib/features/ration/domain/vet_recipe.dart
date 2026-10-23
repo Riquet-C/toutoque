@@ -33,6 +33,22 @@ class VetRecipe {
 
   double get totalEnergy => foodsEnergy + oilsEnergy;
 
+  /// The share of the foods' energy one of them brings, oils left out.
+  double energyShareOf(Portion portion) => portion.energy / foodsEnergy;
+
+  VetRecipe withSupplementGrams(double grams) => VetRecipe(
+    name: name,
+    meat: meat,
+    starch: starch,
+    vegetable: vegetable,
+    oils: oils,
+    supplement: Portion(
+      food: supplement.food,
+      grams: grams,
+      basis: supplement.basis,
+    ),
+  );
+
   double get meatShareOfMeatAndStarch =>
       meat.energy / (meat.energy + starch.energy);
 
