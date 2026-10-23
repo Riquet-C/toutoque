@@ -2,13 +2,16 @@
 
 L'application est un outil de calcul, pas un avis vétérinaire. Elle calcule une ration maison à partir de formules publiées. Elle ne pose aucun diagnostic et ne remplace pas la consultation d'un vétérinaire.
 
-Cette page est la référence unique pour le calcul du besoin énergétique du mode sans prescription. Elle sépare trois groupes :
+Cette page est la référence unique pour le calcul du besoin énergétique du mode sans prescription. Elle sépare quatre groupes :
 
 1. Les formules sûres à implémenter (consensus).
-2. Les sources qui se contredisent (divergences).
-3. Ce qui reste au vétérinaire.
+2. La méthode retenue pour la cible énergétique (Lefebvre).
+3. Les sources qui se contredisent (divergences).
+4. Ce qui reste au vétérinaire.
 
-Source principale : FEDIAF Nutritional Guidelines 2024 (pied de page « Publication July 2024 », mise en ligne annoncée le 11/09/2024) : https://europeanpetfood.org/wp-content/uploads/2024/09/FEDIAF-Nutritional-Guidelines_2024.pdf
+Source de la cible énergétique : Sébastien Lefebvre, « Nutrition Vétérinaire du Chien et du Chat », 2e édition, VetAgro Sup, 2020 (voir Méthode retenue pour la cible énergétique) : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+Source des minimums nutritionnels et de la fourchette de contrôle : FEDIAF Nutritional Guidelines 2024 (pied de page « Publication July 2024 », mise en ligne annoncée le 11/09/2024) : https://europeanpetfood.org/wp-content/uploads/2024/09/FEDIAF-Nutritional-Guidelines_2024.pdf
 
 Une édition 2025 existe. Selon une source secondaire, seule la notation de certains tableaux change (https://thelittlecarnivore.com/en/blog/fediaf-2025-is-there-anything-new). Cette affirmation n'a pas été vérifiée sur le PDF 2025.
 
@@ -20,13 +23,18 @@ Une édition 2025 existe. Selon une source secondaire, seule la notation de cert
 | EM | Énergie métabolisable, en kcal |
 | RER | Besoin énergétique de repos |
 | MER | Besoin énergétique d'entretien, en kcal EM par kg^0,75 (colonnes « MER 95 » et « MER 110 » des tables FEDIAF) |
+| BEE | Besoin énergétique d'entretien du chien standard selon Lefebvre, en kcal par jour (130 × poids idéal^0,75). Différent du MER, qui est une valeur par kg^0,75 |
+| BE | Besoin énergétique du chien selon Lefebvre, en kcal par jour (K × BEE) |
+| K | Coefficient qui corrige le BEE (produit de k1 à k5) |
+| K observé | K déduit de l'apport actuel d'un chien adulte à poids stable |
 | MS | Matière sèche |
 | ENA | Extractif non azoté (terme de la formule d'énergie des ingrédients) |
-| BCS | Note d'état corporel, de 1 à 9 |
+| BCS | Note d'état corporel, de 1 à 9 (même échelle que la NEC) |
+| NEC | Note d'état corporel, de 1 à 9 (même échelle que le BCS, abréviation utilisée par Lefebvre) |
 | CMV | Complément minéral et vitaminé |
 | UI | Unité internationale |
 
-Exemple : un chien de 20 kg a un PV de 20 et un PV^0,75 de 9,457 (valeurs fictives, réutilisées dans toute la page).
+Exemple : un chien de 20 kg a un PV de 20 et un PV^0,75 de 9,457 (valeurs fictives, réutilisées dans toute la page). À poids idéal de 20 kg, son BEE est de 1 229 kcal par jour.
 
 ## Consensus implémentable
 
@@ -153,6 +161,140 @@ USDA FoodData Central
 
 Exemple : le filet de poulet cru seul a un rapport Ca:P de 3,3 / 240, soit 0,014 pour 1, très en dessous du minimum de 1:1. Un champ Ciqual affiché « - » doit rester « inconnu » à l'écran.
 
+## Méthode retenue pour la cible énergétique
+
+Le propriétaire du projet a retenu la méthode de Sébastien Lefebvre pour la cible énergétique du mode sans prescription. C'est celle de VetNutri, le logiciel qu'utilise le vétérinaire du chien. La FEDIAF reste une fourchette de contrôle affichée à côté du résultat.
+
+Source : Sébastien Lefebvre, « Nutrition Vétérinaire du Chien et du Chat », 2e édition, VetAgro Sup, 2020, licence Creative Commons Attribution 3.0 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf (les numéros de page sont ceux du livre imprimé).
+
+Exemple : un chien de 20 kg (poids idéal, stérilisé, activité normale, autre race) a un BE de 984 kcal par jour. Les sections suivantes détaillent le calcul.
+
+### Poids idéal
+
+Source : Lefebvre 2020, p. 17, éq. 1.1 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+Poids idéal (kg) = Poids actuel × 100 / (100 + (NEC - 5) × 10), avec une NEC sur 9.
+
+Exemple : un chien de 30 kg à une NEC de 7 sur 9 a un poids idéal de 30 × 100 / (100 + 2 × 10) = 3 000 / 120 = 25 kg. Un chien de 20 kg à une NEC de 5 a un poids idéal de 20 kg : c'est le cas du chien fictif de cette page.
+
+### Besoin énergétique d'entretien du chien standard
+
+Source : Lefebvre 2020, p. 19, éq. 1.3 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+BEE (kcal par jour) = 130 × poids idéal^0,75. Lefebvre reprend cette valeur du NRC 2006. Le chien standard n'a pas de race particulière, est entier, vit dans un environnement tempéré, est en bonne santé et a environ 3 h d'activité par jour. Le poids utilisé est le poids idéal.
+
+Exemple : pour un poids idéal de 20 kg, 20^0,75 = 9,457 et le BEE vaut 130 × 9,457 = 1 229 kcal par jour.
+
+### Coefficient K
+
+Source : Lefebvre 2020, p. 19, éq. 1.4 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+BE = k1 × k2 × k3 × k4 × k5 × BEE = K × BEE, avec :
+
+- k1 : la race.
+- k2 : le comportement et l'activité.
+- k3 : le statut physiologique.
+- k4 : la maladie. L'application ne la gère pas (voir « À laisser au vétérinaire »).
+- k5 : la température de l'environnement. Elle se règle par le suivi du poids.
+
+Exemple : un chien de 20 kg d'une autre race (k1 = 1), d'activité normale (k2 = 1) et stérilisé (k3 = 0,8) a un K de 1 × 1 × 0,8 = 0,8. Son BE vaut 0,8 × 1 229 = 984 kcal par jour.
+
+### Coefficient k1 : race
+
+Source : Lefebvre 2020, Table 1.2 (p. 20) : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+| Race | k1 du livre | k1 de l'application |
+|---|---|---|
+| Races nordiques, retriever, terre-neuve | 0,8 | 0,8 |
+| Beagle, cocker | 0,9 | 0,9 |
+| Lévrier, dogo argentino | 1,1 à 1,2 | 1,1 |
+| Autres races | 1 | 1 |
+
+Quand le livre donne une fourchette, l'application prend la borne basse. Cela suit la consigne FEDIAF « partez bas » et la correction par le suivi du poids de Lefebvre.
+
+Exemple : un lévrier de 20 kg a un k1 de 1,1, un chien de 20 kg d'une autre race a un k1 de 1.
+
+### Coefficient k2 : activité
+
+Source : Lefebvre 2020, Table 1.3 (p. 20) : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+| Niveau d'activité | k2 | Proposé en v1 |
+|---|---|---|
+| Léthargie | 0,7 | Oui |
+| Sédentaire (moins de 1 h par jour) | 0,8 | Oui |
+| Calme (1 à 2 h par jour) | 0,9 | Oui |
+| Normal (3 h par jour) | 1 | Oui |
+| Actif (plus de 3 h par jour) | 1,1 | Oui |
+| Agility | 1,1 à 1,25 | Non |
+| Field trial | 1,2 à 1,5 | Non |
+| Troupeau | 1,5 à 2 | Non |
+| Chasse | 1,5 à 3 | Non |
+
+Les niveaux de sport et de travail (agility, field trial, troupeau, chasse) ne sont pas proposés en v1.
+
+Exemple : un chien de 20 kg qui sort 1 à 2 h par jour est « calme » et a un k2 de 0,9. À 3 h par jour, son k2 est de 1.
+
+### Coefficient k3 : statut physiologique
+
+Source : Lefebvre 2020, Table 1.4 (p. 21) : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+| Statut | k3 du livre | k3 de l'application |
+|---|---|---|
+| Normal | 1 | 1 |
+| Stérilisé | 0,8 | 0,8 |
+| Senior | 0,8 à 0,9 | 0,8 |
+
+L'application ne cumule pas les statuts stérilisé et senior : k3 vaut 0,8 si le chien est l'un ou l'autre.
+
+Exemple : un chien de 20 kg stérilisé a un k3 de 0,8. S'il est aussi senior, son k3 reste à 0,8 (et non 0,8 × 0,8 = 0,64).
+
+### Plancher de K
+
+Source : Lefebvre 2020, p. 21 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+À la première consultation, Lefebvre déconseille un K inférieur à 0,5 (ce qui correspond à trois coefficients à 0,8). Il ne fixe aucune limite pendant le suivi. Seul le suivi du poids corrige K.
+
+L'application applique un plancher de 0,5 à l'estimation initiale.
+
+Exemple : un chien de 20 kg de race nordique (0,8), léthargique (0,7) et stérilisé (0,8) a un K calculé de 0,8 × 0,7 × 0,8 = 0,448. Le plancher le ramène à 0,5 et le BE vaut 0,5 × 1 229 = 615 kcal par jour, au lieu de 551 kcal sans plancher.
+
+### Trois façons de fixer la cible
+
+Source : Lefebvre 2020, p. 21 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+Pour un chien adulte en bonne santé, sur une ration stable et avec une note d'état corporel idéale, le besoin énergétique est l'apport actuel : K est remplacé par le K observé.
+
+Les trois façons de fixer la cible de l'application se ramènent chacune à un K :
+
+1. Apport à poids stable : l'application calcule le K observé (apport actuel / BEE).
+2. Chiffre prescrit par le vétérinaire : l'application en déduit un K (chiffre / BEE).
+3. Estimation : l'application calcule K à partir de k1, k2 et k3, avec le plancher de 0,5.
+
+Exemple (valeurs fictives, chien de 20 kg, BEE de 1 229 kcal) :
+
+- Apport de 1 100 kcal par jour à poids stable : K observé de 1 100 / 1 229 = 0,89.
+- Chiffre prescrit de 950 kcal par jour : K de 950 / 1 229 = 0,77.
+- Estimation (autre race, activité normale, stérilisé) : K de 0,8, soit 984 kcal par jour.
+
+### Fourchette de contrôle FEDIAF
+
+Source : FEDIAF 2024, Table VII-6 (p. 54), déjà citée dans « Besoin par âge » : https://europeanpetfood.org/wp-content/uploads/2024/09/FEDIAF-Nutritional-Guidelines_2024.pdf
+
+L'application affiche la fourchette de la classe d'âge du chien à côté du BE.
+
+Exemple : pour un chien de 20 kg de 3 à 7 ans, la fourchette FEDIAF est de 95 à 130 kcal EM par kg^0,75, soit 898 à 1 229 kcal par jour. Le BE de 984 kcal est dans la fourchette.
+
+[EXEMPLE À FOURNIR : message affiché quand le BE sort de la fourchette FEDIAF].
+
+### Licence et accès
+
+Source : Lefebvre 2020, p. 3 et licence Creative Commons Attribution 3.0 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
+
+- Le livre peut être réutilisé à condition d'en citer l'auteur.
+- VetNutri est gratuit mais réservé aux vétérinaires. Il n'a pas d'API publique : l'application reprend les équations du livre.
+
+Exemple : à l'écran, le résultat du chien de 20 kg (984 kcal par jour) porte la mention « Sébastien Lefebvre, Nutrition Vétérinaire du Chien et du Chat, 2e édition, VetAgro Sup, 2020, CC BY 3.0 ».
+
 ## Divergences
 
 ### Besoin d'entretien de l'adulte
@@ -162,6 +304,7 @@ Exemple : le filet de poulet cru seul a un rapport Ca:P de 3,3 / 240, soit 0,014
 | FEDIAF 2024 | 110 |
 | NRC 2006 via WSAVA, chien actif | 130 |
 | NRC 2006 via WSAVA, chien inactif | 95 |
+| Lefebvre 2020, BEE du chien standard | 130 |
 | AAHA, chien stérilisé (1,4 à 1,6 × RER) | 98 à 112 |
 | AAHA, chien entier (1,6 à 1,8 × RER) | 112 à 126 |
 | AAHA, chien inactif (1,0 à 1,2 × RER) | 70 à 84 |
@@ -170,12 +313,15 @@ Exemple : le filet de poulet cru seul a un rapport Ca:P de 3,3 / 240, soit 0,014
 - WSAVA : https://wsava.org/wp-content/uploads/2020/07/Calorie-Needs-for-Healthy-Adult-Dogs-updated-July-2020.pdf
 - AAHA : [URL À FOURNIR : lignes directrices AAHA 2021 donnant les facteurs de 1,0 à 1,8 × RER]
 - Bermingham 2014, PLoS One 9:e109681 : https://pmc.ncbi.nlm.nih.gov/articles/PMC4196927/
+- Lefebvre 2020, p. 19 : https://www.vetosapiens.net/wp-content/uploads/2020/12/2ed-Nutrition_veterinaire_S-Lefebvre-couleur.pdf
 
 Le facteur AAHA du chien inactif (70 à 84) est plus bas que le « 90 au plus » de la FEDIAF pour les adultes à tendance à l'obésité.
 
 Exemple : pour un chien de 20 kg, 95 donne 898 kcal EM par jour, 110 donne 1 040 kcal et 130 donne 1 229 kcal. Soit 331 kcal d'écart entre 95 et 130.
 
-Décision à prendre : [EXEMPLE À FOURNIR : valeur par défaut retenue pour le mode sans prescription, avec le chien et le résultat chiffré].
+Décision : la cible énergétique du mode sans prescription suit la méthode de Lefebvre (BE = K × BEE, voir « Méthode retenue pour la cible énergétique »). La FEDIAF reste une fourchette de contrôle affichée à côté du résultat.
+
+Exemple : un chien de 20 kg (poids idéal), stérilisé, d'activité normale et d'une autre race a un BEE de 1 229 kcal et un K de 0,8. Soit un BE de 984 kcal par jour. La fourchette FEDIAF de 3 à 7 ans va de 898 à 1 229 kcal : 984 kcal est dedans.
 
 ### Effet de l'âge
 
@@ -228,8 +374,10 @@ Exemple : [EXEMPLE À FOURNIR : message affiché par l'application quand le chie
 
 ### Références françaises
 
-Aucune méthode publique n'a été trouvée à l'ENVA, à VetAgro Sup ou à Oniris. La structure « protéine + féculent + légumes + huile + CMV » ne vient que de sites grand public. Vit'i5 (Laboratoire A.N.E., Ca/P = 3, dosé au poids de viande) n'est documenté que par des fiches de revendeurs.
+VetAgro Sup publie une méthode : le livre de Lefebvre, retenu pour la cible énergétique (voir « Méthode retenue pour la cible énergétique »). Aucune méthode publique n'a été trouvée à l'ENVA ni à Oniris.
 
-Ne citez aucune de ces sources comme référence.
+La structure « protéine + féculent + légumes + huile + CMV » ne vient que de sites grand public (le livre de Lefebvre n'a été consulté que pour le besoin énergétique). Vit'i5 (Laboratoire A.N.E., Ca/P = 3, dosé au poids de viande) n'est documenté que par des fiches de revendeurs.
 
-Exemple : une page de l'application qui justifierait un dosage de CMV par « selon Vit'i5 » citerait une source non vérifiable. Citez la FEDIAF (voir les minimums ci-dessus).
+Ne citez ni ces sites grand public ni Vit'i5 comme référence.
+
+Exemple : une page de l'application qui justifierait un dosage de CMV par « selon Vit'i5 » citerait une source non vérifiable. Citez la FEDIAF (voir les minimums ci-dessus). Pour la cible énergétique d'un chien de 20 kg (984 kcal par jour), citez Lefebvre.
