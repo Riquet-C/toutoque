@@ -1,0 +1,17 @@
+{
+  "@@locale": "fr",
+
+  "appName": "Dog Ration",
+
+  "errorGeneric": "Une erreur est survenue",
+  "errorGenericTitle": "Erreur",
+
+  "tabHome": "Aujourd'hui",
+  "tabSettings": "Réglages",
+
+  "settingsAppearanceSectionTitle": "Apparence",
+  "settingsThemeSystem": "Système",
+  "settingsThemeLight": "Clair",
+  "settingsThemeDark": "Sombre",
+  "settingsThemeHint": "Par défaut, l'app suit le réglage de ton téléphone."
+}

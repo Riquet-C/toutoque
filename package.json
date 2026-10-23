@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "scripts": {
+    "make:model": "yarn simple-scaffold $1 --templates scaffolds/model/**/* --output lib/models/",
+    "make:golden-device": "yarn simple-scaffold $1 --templates scaffolds/golden/device/**/* --output test/",
+    "make:golden-grid": "yarn simple-scaffold $1 --templates scaffolds/golden/grid/**/* --output test/",
+    "make:view": "yarn simple-scaffold $1 --templates scaffolds/view/**/* --output lib/views/ --create-sub-folder --data {\\\"packagename\\\":\\\"$(yq e '.name' pubspec.yaml)\\\"} --name $1",
+    "postinstall": "yarn lefthook install"
+  },
+  "devDependencies": {
+    "@arkweid/lefthook": "^0.7.7",
+    "simple-scaffold": "1.0.0-alpha.17"
+  }
+}

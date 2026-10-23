@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    omit_local_variable_types: false
+    sort_pub_dependencies: true
+    null_check_on_nullable_type_parameter: true
+    prefer_if_null_operators: true
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "scaffolds/**/*.*"
+    - build/**
+    - android/**
+    - ios/**

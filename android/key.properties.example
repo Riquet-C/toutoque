@@ -1,0 +1,5 @@
+# Replace these values with your actual keystore details
+storePassword=your-keystore-password
+keyPassword=your-key-password
+keyAlias=your-key-alias
+storeFile=path/to/your/keystore.jks

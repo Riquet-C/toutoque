@@ -1,0 +1,19 @@
+# In a git worktree, git hands GIT_DIR to its hooks, and fvm then reads its own
+# Flutter cache repository through it and crashes: fvm runs without it.
+pre-commit:
+  commands:
+    format:
+      glob: "*.dart"
+      run: env -u GIT_DIR fvm dart format {staged_files} && git add {staged_files}
+
+pre-push:
+  parallel: true
+  commands:
+    tests:
+      run: env -u GIT_DIR fvm flutter test
+    format:
+      run: env -u GIT_DIR fvm dart format --set-exit-if-changed lib/ test/
+    linter:
+      run: env -u GIT_DIR fvm flutter analyze
+    gitleaks:
+      run: gitleaks detect --exit-code 1

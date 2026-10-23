@@ -1,0 +1,166 @@
+# cirruslabs no longer publishes new Flutter versions. This community image has a
+# single maintainer and a mutable tag, so it is pinned by digest: bump both together.
+image: plugfox/flutter:3.47.2@sha256:74d3e1049e9183a9d4aa00f8218a7d953964cf73d3f78b853d0f7da450cc150c
+
+default:
+  tags:
+    - dind
+
+variables:
+  PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  GIT_DEPTH: 1
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TITLE =~ /^WIP/
+      when: never
+    - if: $CI_MERGE_REQUEST_TITLE =~ /^Draft:/
+      when: never
+    - if: $CI_PIPELINE_SOURCE != "merge_request_event"
+      when: never
+    - when: always
+
+stages:
+  - security
+  - build
+  - quality
+
+gitleaks:
+  stage: security
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  interruptible: true
+  variables:
+    GIT_STRATEGY: none
+    GIT_DEPTH: 0
+  script:
+    - rm -rf repo
+    - git clone --single-branch --branch $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME $CI_REPOSITORY_URL repo
+    - cd repo
+    - gitleaks detect --config .gitleaks.toml --exit-code 1
+
+osv-scan:
+  stage: security
+  image:
+    name: ghcr.io/google/osv-scanner:v2.6.0
+    entrypoint: [""]
+  interruptible: true
+  script:
+    - /osv-scanner scan source --lockfile=pubspec.lock
+
+.flutter_cache: &flutter_cache
+  cache:
+    key:
+      files:
+        - pubspec.yaml
+        - pubspec.lock
+    paths:
+      - .pub-cache/
+      - .dart_tool
+    policy: pull
+
+.flutter_base: &flutter_base
+  interruptible: true
+  <<: *flutter_cache
+  before_script:
+    # The image tag carries the SDK version: asserting it against .fvmrc fails here
+    # instead of building on an SDK the project no longer targets.
+    - FLUTTER_VERSION=$(sed -n 's/.*"flutter"[^0-9]*\([0-9][^"]*\)".*/\1/p' .fvmrc)
+    - INSTALLED_FLUTTER_VERSION=$(flutter --version | sed -n 's/^Flutter \([^ ]*\).*/\1/p')
+    - |
+      if [ "$INSTALLED_FLUTTER_VERSION" != "$FLUTTER_VERSION" ]; then
+        echo "Image ships Flutter $INSTALLED_FLUTTER_VERSION, .fvmrc targets $FLUTTER_VERSION"
+        exit 1
+      fi
+    - mkdir -p $PUB_CACHE
+    - export PATH="$PATH:$PUB_CACHE/bin"
+    - flutter config --no-cli-animations --no-analytics
+
+build:
+  stage: build
+  needs: []
+  <<: *flutter_base
+  cache:
+    key:
+      files:
+        - pubspec.yaml
+        - pubspec.lock
+    paths:
+      - .pub-cache/
+      - .dart_tool
+    policy: pull-push
+  script:
+    - echo "SENTRY_DSN=" > .env
+    - flutter packages pub get
+    - flutter pub run build_runner build --delete-conflicting-outputs
+  artifacts:
+    paths:
+      - .dart_tool/
+      - .env
+      - lib/**/*.freezed.dart
+      - lib/**/*.g.dart
+    expire_in: 1 hour
+
+analyze:
+  stage: quality
+  needs: [build]
+  <<: *flutter_base
+  script:
+    - flutter pub get --offline
+    - dart format --set-exit-if-changed lib/ test/
+    - flutter analyze --no-pub
+
+test:
+  stage: quality
+  needs: [build]
+  <<: *flutter_base
+  coverage: '/lines\.+:\s+(\d+\.\d+)%/'
+  script:
+    - flutter pub get --offline
+    - flutter test --no-pub --coverage ./lib
+    # The image ships no lcov, and nothing else here needs it: the percentage the
+    # `coverage` regex above reads is counted from the DA records of lcov.info.
+    - |
+      awk -F'[:,]' '/^DA:/ { total++; if ($3 > 0) hit++ }
+        END { printf "  lines......: %.1f%% (%d of %d lines)\n", total ? hit * 100 / total : 0, hit, total }' coverage/lcov.info
+  artifacts:
+    paths:
+      - coverage/
+    expire_in: 1 week
+
+# TODO: enable when we can reachs laravel starter
+#integration_test:
+#  stage: quality
+#  needs: [build]
+#  <<: *flutter_base
+#  rules:
+#    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_PROTECTED == "true"
+#  image: ${CI_REGISTRY}/ownweb/infra/flutter-android-ci:flutter3.35.7-ndk27-api34
+#  variables:
+#    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+#  cache:
+#    - key:
+#        files:
+#          - pubspec.yaml
+#          - pubspec.lock
+#      paths:
+#        - .pub-cache/
+#        - .dart_tool
+#      policy: pull
+#    - key: gradle-${CI_PROJECT_ID}
+#      paths:
+#        - .gradle/caches/
+#      policy: pull-push
+#  script:
+#    - |
+#      if ! grep -q 'kvm' /proc/cpuinfo 2>/dev/null && [ ! -e /dev/kvm ]; then
+#        echo "KVM not available. Android emulator requires hardware acceleration."
+#        exit 1
+#      fi
+#    # AVD is pre-created in the Docker image, just boot it
+#    - $ANDROID_SDK_ROOT/emulator/emulator -avd ci_emulator -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect &
+#    - flutter pub get --offline
+#    - flutter build apk --debug --no-pub
+#    - adb wait-for-device shell 'while [[ -z $(getprop sys.boot_completed) ]]; do sleep 1; done;'
+#    - flutter test --no-pub integration_test/ -d emulator-5554
