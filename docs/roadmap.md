@@ -11,6 +11,8 @@ Le moteur de calcul est vérifié contre le classeur Excel d'origine. La cible �
 - Courses (stock à la maison, boîtes au congélateur, achat pour X jours).
 - Réglages (cible modifiable, croquettes, dose de Vit'i5, nombre de repas par jour, bouton « Voir ma recette »).
 
+La barre d'onglets suit le thème (onglet choisi dans une pastille abricot), chaque onglet garde ce qu'on y a saisi, et un lot ne s'enregistre qu'une fois (le bouton devient « Lot noté » jusqu'à ce qu'on change le poids de viande).
+
 ## À confirmer avec la vétérinaire
 
 Ces deux écarts entre l'ordonnance et l'application n'ont pas de réponse tant qu'elle n'a pas été consultée.
@@ -19,13 +21,6 @@ Ces deux écarts entre l'ordonnance et l'application n'ont pas de réponse tant 
 - Besoin d'énergie. La vétérinaire a pris K = 1 au poids idéal de 28,2 kg, soit environ 1 591 kcal, et environ 1 816 kcal avec les huiles qu'elle a demandé d'ajouter. Ce choix vise probablement la reprise de poids : Charly a un mégaœsophage et pesait 25 kg à ce moment-là. L'application utilise 1 498 kcal, l'apport que Charly tolère sans régurgiter. Question à poser : la cible doit-elle changer quand il atteindra son poids idéal ?
 
 ## Produit, prochaines étapes
-
-### Écrans
-
-- Soigner la barre d'onglets, qui vient encore du projet de départ.
-- Montrer que la carte du congélateur se touche pour modifier le nombre de boîtes (par exemple : passer de 6 à 8 boîtes).
-- Empêcher d'enregistrer deux fois le même lot avec « J'ai préparé ce lot ».
-- Garder dans l'onglet Lot le poids de viande déjà saisi.
 
 ### Recette
 
@@ -61,7 +56,6 @@ Ces deux écarts entre l'ordonnance et l'application n'ont pas de réponse tant 
 
 ## Notes techniques
 
-- Les styles des champs de saisie sont écrits dans les écrans. Ils doivent passer dans le thème (`lib/utils/theme.dart`, fichier protégé : demander avant de le modifier). Le SegmentedButton de Material dans les réglages d'apparence, dont les couleurs sortent de la palette, doit suivre le même chemin.
 - Les polices n'ont pas l'espace fine insécable (U+202F) que `intl` utilise pour les milliers en français. `formatGrams` la remplace par une espace insécable ordinaire (par exemple : « 1 250 g » s'affiche sans carré vide).
 - Le build iOS modifie deux fichiers `Package.resolved`. Ils sont restés hors des commits jusqu'ici.
 - L'application Simulator de macOS est introuvable sur la machine de développement : l'ouvrir depuis Xcode (Open Developer Tool, puis Simulator).
