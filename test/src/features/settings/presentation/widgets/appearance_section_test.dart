@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dog_ration/common/widgets/segmented_pills.dart';
 import 'package:dog_ration/features/settings/presentation/widgets/appearance_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -27,10 +28,10 @@ void main() {
       await tester.tap(find.text('Sombre'));
       await tester.pumpAndSettle();
 
-      final button = tester.widget<SegmentedButton<ThemeMode>>(
-        find.byType(SegmentedButton<ThemeMode>),
+      final pills = tester.widget<SegmentedPills<ThemeMode>>(
+        find.byType(SegmentedPills<ThemeMode>),
       );
-      expect(button.selected, {ThemeMode.dark});
+      expect(pills.selected, ThemeMode.dark);
     });
   });
 }

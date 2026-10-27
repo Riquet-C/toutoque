@@ -101,6 +101,11 @@ class _FreezerCard extends ConsumerWidget {
                 ' ${l10n.freezerBoxesUnit(boxes)}',
                 style: textTheme.labelMedium,
               ),
+              gapW8,
+              Icon(
+                Icons.chevron_right_rounded,
+                color: palette.onGroundTertiary,
+              ),
             ],
           ),
         ),

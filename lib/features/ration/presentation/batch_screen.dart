@@ -18,8 +18,6 @@ import '../data/feeding_repository.dart';
 import '../domain/food.dart';
 import 'widgets/batch_lists.dart';
 
-const _focusedBorderWidth = 2.0;
-
 /// Fits five digits of the large figure style.
 const _figureFieldWidth = 150.0;
 
@@ -90,19 +88,21 @@ class _MeatField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
     final focusNode = useFocusNode();
     final hasFocus = useListenableSelector(focusNode, () => focusNode.hasFocus);
     final figureStyle = textTheme.displayMedium!;
+    final fieldBorder = hasFocus
+        ? theme.inputDecorationTheme.focusedBorder!
+        : theme.inputDecorationTheme.enabledBorder!;
 
     return Material(
       color: palette.raised,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Sizes.p24),
-        side: hasFocus
-            ? BorderSide(color: palette.onGround, width: _focusedBorderWidth)
-            : BorderSide(color: palette.onGroundTertiary, width: Sizes.p1),
+        side: fieldBorder.borderSide,
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(Sizes.p24),

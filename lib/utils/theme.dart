@@ -18,6 +18,7 @@ const _sectionTitleSize = 19.0;
 const _textLineHeight = 1.5;
 const _labelLineHeight = 1.2;
 const _buttonHeight = 54.0;
+const _focusedFieldBorderWidth = 2.0;
 
 /// Theme
 ///
@@ -87,6 +88,8 @@ class MyTheme {
       textButtonTheme: _buildTextButtonTheme(palette, textTheme),
 
       inputDecorationTheme: _buildInputDecorationTheme(palette),
+
+      navigationBarTheme: _buildNavigationBarTheme(palette, textTheme),
     );
   }
 
@@ -234,7 +237,15 @@ class MyTheme {
   }
 
   static InputDecorationTheme _buildInputDecorationTheme(AppPalette palette) {
+    OutlineInputBorder outline(Color color, {double width = Sizes.p1}) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Sizes.p20),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
     return InputDecorationTheme(
+      filled: true,
+      fillColor: palette.raised,
       labelStyle: TextStyle(
         color: palette.onGroundSecondary,
         fontSize: Sizes.p13,
@@ -253,11 +264,49 @@ class MyTheme {
         fontWeight: FontWeight.w400,
         height: 1,
       ),
-      enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: palette.onGroundTertiary),
+      errorMaxLines: 3,
+      border: outline(palette.onGroundTertiary),
+      enabledBorder: outline(palette.onGroundTertiary),
+      focusedBorder: outline(palette.onGround, width: _focusedFieldBorderWidth),
+      errorBorder: outline(errorRed),
+      focusedErrorBorder: outline(errorRed, width: _focusedFieldBorderWidth),
+    );
+  }
+
+  /// The chosen tab sits in an apricot stadium, the others stay quiet.
+  static NavigationBarThemeData _buildNavigationBarTheme(
+    AppPalette palette,
+    TextTheme textTheme,
+  ) {
+    bool isSelected(Set<WidgetState> states) =>
+        states.contains(WidgetState.selected);
+
+    return NavigationBarThemeData(
+      backgroundColor: palette.ground,
+      surfaceTintColor: palette.ground,
+      elevation: 0,
+      indicatorColor: palette.accent,
+      indicatorShape: const StadiumBorder(),
+      overlayColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.pressed)
+            ? palette.pressOverlay
+            : palette.hoverOverlay,
       ),
-      focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: palette.onGround),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: Sizes.p24,
+          color: isSelected(states)
+              ? palette.onAccent
+              : palette.onGroundSecondary,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => textTheme.labelSmall!.copyWith(
+          color: isSelected(states)
+              ? palette.onGround
+              : palette.onGroundSecondary,
+          fontWeight: isSelected(states) ? FontWeight.w600 : FontWeight.w500,
+        ),
       ),
     );
   }
