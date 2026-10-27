@@ -36,6 +36,8 @@ class BatchScreen extends HookConsumerWidget {
         ? null
         : BatchPlan.of(ration, rawMeatGrams: meatGrams);
     final meatName = ration.meat.food.name.toLowerCase();
+    final batchKey = (ration.meat.food.name, meatGrams);
+    final recordedBatchKey = useState<(String, double?)?>(null);
 
     return Scaffold(
       body: SafeArea(
@@ -69,7 +71,11 @@ class BatchScreen extends HookConsumerWidget {
                 _BatchView.perBox => BatchPerBoxList(plan: plan),
               },
               gapH24,
-              _BatchPreparedButton(plan: plan),
+              _BatchPreparedButton(
+                plan: plan,
+                isRecorded: recordedBatchKey.value == batchKey,
+                onRecording: () => recordedBatchKey.value = batchKey,
+              ),
             ],
           ],
         ),
@@ -238,10 +244,18 @@ class _DaysSummary extends StatelessWidget {
   }
 }
 
+/// Once tapped, stays off for this meat and weight, so the same batch cannot
+/// fill the freezer twice.
 class _BatchPreparedButton extends ConsumerWidget {
-  const _BatchPreparedButton({required this.plan});
+  const _BatchPreparedButton({
+    required this.plan,
+    required this.isRecorded,
+    required this.onRecording,
+  });
 
   final BatchPlan plan;
+  final bool isRecorded;
+  final VoidCallback onRecording;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,18 +264,26 @@ class _BatchPreparedButton extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton(
-          onPressed: () async {
-            await ref
-                .read(pantryControllerProvider.notifier)
-                .recordBatchPrepared(plan);
-            showToast(title: l10n.batchPreparedToast(plan.days));
-          },
-          child: Text(l10n.batchPrepared),
-        ),
+        if (isRecorded)
+          FilledButton.icon(
+            onPressed: null,
+            icon: const Icon(Icons.check_rounded),
+            label: Text(l10n.batchRecorded),
+          )
+        else
+          FilledButton(
+            onPressed: () async {
+              onRecording();
+              await ref
+                  .read(pantryControllerProvider.notifier)
+                  .recordBatchPrepared(plan);
+              showToast(title: l10n.batchPreparedToast(plan.days));
+            },
+            child: Text(l10n.batchPrepared),
+          ),
         gapH8,
         Text(
-          l10n.batchPreparedHint,
+          isRecorded ? l10n.batchRecordedHint : l10n.batchPreparedHint,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],

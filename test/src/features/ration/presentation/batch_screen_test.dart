@@ -1,5 +1,7 @@
+import 'package:dog_ration/features/ration/application/pantry_controller.dart';
 import 'package:dog_ration/features/ration/presentation/batch_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -8,7 +10,19 @@ import '../../../../test_helpers.dart';
 
 const _scrollStep = 200.0;
 
+/// Longer than the five seconds a toast stays on screen.
+const _toastLifetime = Duration(seconds: 6);
+
 Finder _richText(String text) => find.text(text, findRichText: true);
+
+Future<void> _letToastClose(WidgetTester tester) async {
+  await tester.pump(_toastLifetime);
+  await tester.pumpAndSettle();
+}
+
+int _freezerBoxes(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(BatchScreen)),
+).read(pantryControllerProvider).freezerBoxes;
 
 Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
     tester.scrollUntilVisible(
@@ -95,5 +109,38 @@ void main() {
     await tester.pump();
 
     expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('a prepared batch is recorded only once', (tester) async {
+    await pumpWidget(tester, child: const BatchScreen());
+
+    await tester.enterText(find.byType(TextField), '4000');
+    await tester.pump();
+    await _scrollTo(tester, find.text("J'ai préparé ce lot"));
+    await tester.tap(find.text("J'ai préparé ce lot"));
+    await tester.pump();
+
+    expect(_freezerBoxes(tester), 12);
+    expect(find.text('12 boîtes ajoutées au congélateur'), findsOneWidget);
+    expect(find.text("J'ai préparé ce lot"), findsNothing);
+    await tester.tap(find.text('Lot noté'));
+    await tester.pump();
+    expect(_freezerBoxes(tester), 12);
+    await _letToastClose(tester);
+  });
+
+  testWidgets('a new weight allows recording another batch', (tester) async {
+    await pumpWidget(tester, child: const BatchScreen());
+
+    await tester.enterText(find.byType(TextField), '4000');
+    await tester.pump();
+    await _scrollTo(tester, find.text("J'ai préparé ce lot"));
+    await tester.tap(find.text("J'ai préparé ce lot"));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '2000');
+    await tester.pump();
+
+    await _scrollTo(tester, find.text("J'ai préparé ce lot"));
+    await _letToastClose(tester);
   });
 }

@@ -86,6 +86,8 @@
   "batchPreparedHint": "Ajoute les boîtes au congélateur et retire les ingrédients cuits du stock.",
   "batchPreparedToast": "{count, plural, =1{1 boîte ajoutée au congélateur} other{{count} boîtes ajoutées au congélateur}}",
   "@batchPreparedToast": { "placeholders": { "count": { "type": "int" } } },
+  "batchRecorded": "Lot noté",
+  "batchRecordedHint": "Les boîtes sont au congélateur. Change le poids de viande pour noter un autre lot.",
 
   "shoppingTitle": "Courses",
   "freezerTitle": "Au congélateur",
