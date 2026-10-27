@@ -6,7 +6,7 @@ import '../common/widgets/toast.dart';
 extension AsyncValueUI on AsyncValue {
   void showAlertDialogOnError(BuildContext context) {
     if (!isLoading && hasError) {
-      showErrorToast(error, context: context);
+      showErrorToast(context, error);
     }
   }
 }

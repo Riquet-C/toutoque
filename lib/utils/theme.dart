@@ -19,6 +19,7 @@ const _textLineHeight = 1.5;
 const _labelLineHeight = 1.2;
 const _buttonHeight = 54.0;
 const _focusedFieldBorderWidth = 2.0;
+const _toastElevation = 6.0;
 
 /// Theme
 ///
@@ -71,16 +72,7 @@ class MyTheme {
       highlightColor: palette.pressOverlay,
       splashColor: palette.pressOverlay,
 
-      // SnackBar
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: palette.raised,
-        contentTextStyle: TextStyle(
-          color: palette.onGround,
-          fontSize: Sizes.p14,
-          fontWeight: FontWeight.w400,
-          height: 1,
-        ),
-      ),
+      snackBarTheme: _buildSnackBarTheme(palette),
 
       textTheme: textTheme,
 
@@ -270,6 +262,20 @@ class MyTheme {
       focusedBorder: outline(palette.onGround, width: _focusedFieldBorderWidth),
       errorBorder: outline(errorRed),
       focusedErrorBorder: outline(errorRed, width: _focusedFieldBorderWidth),
+    );
+  }
+
+  /// Toasts: a raised card floating above the tab bar.
+  static SnackBarThemeData _buildSnackBarTheme(AppPalette palette) {
+    return SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: palette.raised,
+      elevation: _toastElevation,
+      insetPadding: const EdgeInsets.all(kDefaultSmallPadding),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Sizes.p20),
+        side: BorderSide(color: palette.hairline, width: Sizes.p1),
+      ),
     );
   }
 

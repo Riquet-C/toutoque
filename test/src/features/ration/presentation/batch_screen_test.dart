@@ -10,7 +10,7 @@ import '../../../../test_helpers.dart';
 
 const _scrollStep = 200.0;
 
-/// Longer than the five seconds a toast stays on screen.
+/// Longer than the four seconds a toast stays on screen.
 const _toastLifetime = Duration(seconds: 6);
 
 Finder _richText(String text) => find.text(text, findRichText: true);

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import 'package:toastification/toastification.dart';
 
 import 'common/application/app_in_background_provider.dart';
 import 'common/application/theme_mode_provider.dart';
@@ -45,7 +44,7 @@ class MyAppWrappers extends HookConsumerWidget {
           Sentry.captureException(e);
         }
       },
-      child: ToastificationWrapper(child: child),
+      child: child,
     );
   }
 }

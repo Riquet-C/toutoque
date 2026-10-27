@@ -1,60 +1,80 @@
 import 'package:flutter/material.dart';
-import 'package:toastification/toastification.dart';
 
+import '../../constants/app_sizes.dart';
+import '../../constants/colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../exceptions/app_exception.dart';
 import '../utils/app_exception_translator.dart';
 
-void showToast({
-  required String title,
-  String? description,
-  ToastificationType? type = ToastificationType.info,
-  Duration? autoCloseDuration = const Duration(seconds: 5),
-  Icon? icon = const Icon(Icons.info),
-  BuildContext? context,
-}) {
-  toastification.show(
-    context: context,
-    type: type,
-    style: ToastificationStyle.minimal,
-    title: Text(title),
-    description: description != null && description.isNotEmpty
-        ? Text(description)
-        : null,
-    alignment: Alignment.topLeft,
-    autoCloseDuration: const Duration(seconds: 5),
-    icon: icon,
-    borderRadius: BorderRadius.circular(6.0),
-    dragToClose: true,
+/// Confirms something went through, like a batch put in the freezer.
+void showToast(BuildContext context, {required String title}) {
+  _show(
+    context,
+    _Toast(
+      icon: Icons.check_circle_rounded,
+      iconColor: context.palette.completed,
+      title: title,
+    ),
   );
 }
 
-void showErrorToast(
-  dynamic error, {
-  BuildContext? context,
-  String? title,
-  Icon? icon,
-}) {
-  final l10n = context != null ? AppLocalizations.of(context) : null;
+void showErrorToast(BuildContext context, Object? error) {
+  final l10n = AppLocalizations.of(context)!;
+  final isKnown = error is AppException;
 
-  showToast(
-    title: title ?? _extractErrorTitle(error, l10n),
-    description: _extractErrorDescription(error, l10n),
-    type: ToastificationType.error,
-    icon: const Icon(Icons.error),
-    context: context,
+  _show(
+    context,
+    _Toast(
+      icon: Icons.error_rounded,
+      iconColor: errorRed,
+      title: isKnown
+          ? AppExceptionTranslator.translate(error, l10n)
+          : l10n.errorGenericTitle,
+      description: isKnown ? null : error.toString(),
+    ),
   );
 }
 
-String _extractErrorTitle(dynamic error, AppLocalizations? l10n) {
-  if (error is AppException && l10n != null) {
-    return AppExceptionTranslator.translate(error, l10n);
+void _show(BuildContext context, _Toast toast) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: toast));
+}
+
+class _Toast extends StatelessWidget {
+  const _Toast({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.description,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final description = this.description;
+
+    return Row(
+      children: [
+        Icon(icon, color: iconColor),
+        gapW12,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title, style: textTheme.titleSmall),
+              if (description != null)
+                Text(description, style: textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ],
+    );
   }
-
-  return l10n?.errorGenericTitle ?? 'Erreur';
-}
-
-String? _extractErrorDescription(dynamic error, AppLocalizations? l10n) {
-  if (error is AppException && l10n != null) return null;
-  return error.toString();
 }

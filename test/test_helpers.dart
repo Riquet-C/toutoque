@@ -6,7 +6,6 @@ import 'package:dog_ration/utils/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
-import 'package:toastification/toastification.dart';
 
 import 'src/mock.dart';
 import 'utils/test_helper.dart';
@@ -25,15 +24,13 @@ Future<void> pumpWidget(
         if (goRouter != null) goRouterProvider.overrideWithValue(goRouter),
         ...extraOverrides,
       ],
-      child: ToastificationWrapper(
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('fr'),
-          theme: MyTheme.light,
-          darkTheme: MyTheme.dark,
-          home: Scaffold(body: child),
-        ),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('fr'),
+        theme: MyTheme.light,
+        darkTheme: MyTheme.dark,
+        home: Scaffold(body: child),
       ),
     ),
   );
@@ -53,15 +50,13 @@ Future<void> pumpWithRouter(
         goRouterProvider.overrideWithValue(router),
         ...extraOverrides,
       ],
-      child: ToastificationWrapper(
-        child: MaterialApp.router(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('fr'),
-          theme: MyTheme.light,
-          darkTheme: MyTheme.dark,
-          routerConfig: router,
-        ),
+      child: MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('fr'),
+        theme: MyTheme.light,
+        darkTheme: MyTheme.dark,
+        routerConfig: router,
       ),
     ),
   );

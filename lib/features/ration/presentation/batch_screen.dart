@@ -277,7 +277,9 @@ class _BatchPreparedButton extends ConsumerWidget {
               await ref
                   .read(pantryControllerProvider.notifier)
                   .recordBatchPrepared(plan);
-              showToast(title: l10n.batchPreparedToast(plan.days));
+              if (context.mounted) {
+                showToast(context, title: l10n.batchPreparedToast(plan.days));
+              }
             },
             child: Text(l10n.batchPrepared),
           ),
