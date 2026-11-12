@@ -16,7 +16,7 @@ Future<void> _openTab(WidgetTester tester, String label) async {
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({});
+        InMemorySharedPreferencesAsync.withData(charlyPreferences());
   });
 
   testWidgets('the meat weight survives a visit to another tab', (

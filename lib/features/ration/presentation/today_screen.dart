@@ -9,25 +9,64 @@ import '../../../constants/app_sizes.dart';
 import '../../../constants/colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/grams.dart';
+import '../../dogs/application/dogs_controller.dart';
 import '../application/daily_ration_provider.dart';
 import '../application/meal_bowl.dart';
 import '../application/served_meals_provider.dart';
-import '../data/feeding_repository.dart';
 import 'meal_slot.dart';
 import 'widgets/meal_bowl_card.dart';
 import 'widgets/meal_selector.dart';
+import 'widgets/no_recipe_yet.dart';
 
 const _mascotSize = Sizes.p64;
 
-class TodayScreen extends HookConsumerWidget {
+class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ration = ref.watch(dailyRationProvider);
+    final kibbleRation = ref.watch(kibbleRationProvider);
+    final dog = ref.watch(activeDogProvider);
+    if (dog == null) return const SizedBox.shrink();
+
+    if (ration != null) {
+      return _TodayRation(
+        dogName: dog.name,
+        mealsPerDay: ration.mealsPerDay,
+        bowl: MealBowl.of(ration),
+        dailySupplements: dailySupplementsOf(ration),
+      );
+    }
+    if (kibbleRation != null) {
+      return _TodayRation(
+        dogName: dog.name,
+        mealsPerDay: kibbleRation.mealsPerDay,
+        bowl: MealBowl.ofKibble(kibbleRation),
+        dailySupplements: const [],
+      );
+    }
+    return const NoRecipeYet();
+  }
+}
+
+class _TodayRation extends HookConsumerWidget {
+  const _TodayRation({
+    required this.dogName,
+    required this.mealsPerDay,
+    required this.bowl,
+    required this.dailySupplements,
+  });
+
+  final String dogName;
+  final int mealsPerDay;
+  final MealBowl bowl;
+  final List<BowlItem> dailySupplements;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final servedIndexes = ref.watch(servedMealsProvider);
-    final dogName = ref.watch(feedingRepositoryProvider).dogName;
-    final slots = MealSlot.forMealsPerDay(ration.mealsPerDay);
+    final slots = MealSlot.forMealsPerDay(mealsPerDay);
     final pickedIndex = useState(_firstUnserved(slots, servedIndexes));
     final selectedIndex = min(pickedIndex.value, slots.length - 1);
     final allServed = servedIndexes.length >= slots.length;
@@ -67,9 +106,9 @@ class TodayScreen extends HookConsumerWidget {
                     ),
                     gapH16,
                   ],
-                  MealBowlCard(bowl: MealBowl.of(ration)),
+                  MealBowlCard(bowl: bowl),
                   gapH16,
-                  _DailySupplements(items: dailySupplementsOf(ration)),
+                  _DailySupplements(items: dailySupplements),
                 ],
               ),
             ),

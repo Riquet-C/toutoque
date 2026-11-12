@@ -1,11 +1,15 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/daily_ration.dart';
+import '../domain/feeding_setup.dart';
 import '../domain/food.dart';
 import '../domain/ration_settings.dart';
 import '../domain/vet_recipe.dart';
 
 part 'feeding_repository.g.dart';
+
+/// The only dog with a prescription until recipes can be typed in.
+const charlyDogId = 'charly';
 
 /// About 460 g: oil weighs 0.92 g per millilitre.
 const _halfLitreBottle = Package(
@@ -111,34 +115,67 @@ const _defaultSettings = RationSettings(
   supplementGrams: 7,
 );
 
-/// Charly is the only dog until the data moves to Firestore.
+/// Foods and prescriptions written in the code until they can be typed in:
+/// only Charly has a prescription.
 class FeedingRepository {
   const FeedingRepository();
 
-  String get dogName => 'Charly';
-
   /// As written in the vet's email.
-  VetRecipe get vetRecipe => _vetRecipe;
+  VetRecipe? recipeFor(String dogId) =>
+      dogId == charlyDogId ? _vetRecipe : null;
 
-  List<String> get vetInstructions => const [
-    "Tout cuire à l'eau.",
-    'Les haricots verts peuvent être remplacés par 125\u00A0g de petits '
-        'pois carottes égouttés.',
-  ];
+  List<String> instructionsFor(String dogId) => dogId == charlyDogId
+      ? const [
+          "Tout cuire à l'eau.",
+          'Les haricots verts peuvent être remplacés par 125\u00A0g de petits '
+              'pois carottes égouttés.',
+        ]
+      : const [];
 
+  /// Charly's settings before anything was changed in the app.
   RationSettings get defaultSettings => _defaultSettings;
 
-  FeedingPlan planFor(RationSettings settings, {required int mealsPerDay}) =>
-      FeedingPlan(
-        dailyEnergyTarget: settings.dailyEnergyTarget,
-        recipe: _vetRecipe.withSupplementGrams(settings.supplementGrams),
-        mealsPerDay: mealsPerDay,
-        kibble: Portion(food: _hillsKibble, grams: settings.kibbleGramsPerDay),
-        fixedDoseSupplements: const [
-          Portion(food: _taurine, grams: 1),
-          Portion(food: _lCarnitine, grams: 2.5),
-        ],
-      );
+  /// How a dog is fed until it is changed: Charly gets his homemade ration
+  /// and Hill's i/d. Dogs created before the feeding question default to a
+  /// homemade ration.
+  FeedingSetup defaultFeedingSetupFor(String dogId) => dogId == charlyDogId
+      ? const FeedingSetup(
+          style: FeedingStyle.homemadeWithKibble,
+          kibble: _hillsKibble,
+        )
+      : const FeedingSetup(style: FeedingStyle.homemade);
+
+  /// The stored kibble only keeps a name and an energy: when they match a
+  /// kibble written here, its price and bag come back with it.
+  Food withKnownDetails(Food kibble) =>
+      kibble.name == _hillsKibble.name &&
+          kibble.rawKcalPer100g == _hillsKibble.rawKcalPer100g
+      ? _hillsKibble
+      : kibble;
+
+  /// Null while the dog has no recipe. [kibble], when given, is weighed from
+  /// the settings.
+  FeedingPlan? planFor(
+    String dogId,
+    RationSettings settings, {
+    required int mealsPerDay,
+    Food? kibble,
+  }) {
+    final recipe = recipeFor(dogId);
+    if (recipe == null) return null;
+    return FeedingPlan(
+      dailyEnergyTarget: settings.dailyEnergyTarget,
+      recipe: recipe.withSupplementGrams(settings.supplementGrams),
+      mealsPerDay: mealsPerDay,
+      kibble: kibble == null
+          ? null
+          : Portion(food: kibble, grams: settings.kibbleGramsPerDay),
+      fixedDoseSupplements: const [
+        Portion(food: _taurine, grams: 1),
+        Portion(food: _lCarnitine, grams: 2.5),
+      ],
+    );
+  }
 
   /// Bought according to what the shop has, the first one by default.
   List<Food> get meats => const [_turkey, _chicken];

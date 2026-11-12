@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../common/providers/clock.dart';
+import '../../dogs/application/dogs_controller.dart';
 import '../data/pantry_repository.dart';
 import '../domain/food.dart';
 import '../domain/pantry.dart';
@@ -16,13 +17,17 @@ part 'pantry_controller.g.dart';
 @Riverpod(keepAlive: true)
 class PantryController extends _$PantryController {
   @override
-  Pantry build() => ref.watch(pantryRepositoryProvider).load();
+  Pantry build() {
+    final dogId = ref.watch(activeDogIdProvider);
+    if (dogId == null) return const Pantry();
+    return ref.watch(pantryRepositoryProvider).load(dogId);
+  }
 
   /// What should be left of [food] right now, once the daily need is taken.
   double currentGrams(Food food) => state.gramsOf(
     food.name,
     at: _now(),
-    dailyGrams: dailyCupboardGrams(ref.read(dailyRationProvider), food),
+    dailyGrams: dailyCupboardGrams(ref.read(activeRationProvider)!, food),
   );
 
   Future<void> restock(Food food, {required double addedGrams}) =>
@@ -48,23 +53,32 @@ class PantryController extends _$PantryController {
     return _save(pantry);
   }
 
-  Future<void> eatOneBox() =>
-      _save(state.withFreezerBoxes(state.freezerBoxes - 1));
+  Future<void> eatOneBox() async {
+    if (state.freezerBoxes == 0) return;
+    await _save(state.withFreezerBoxes(state.freezerBoxes - 1));
+  }
 
   DateTime _now() => ref.read(clockProvider)();
 
   Future<void> _save(Pantry pantry) async {
     state = pantry;
-    await ref.read(pantryRepositoryProvider).save(pantry);
+    await ref
+        .read(pantryRepositoryProvider)
+        .save(ref.read(activeDogIdProvider)!, pantry);
   }
 }
 
+/// Null while the active dog has nothing to eat yet.
 @riverpod
-ShoppingList shoppingList(Ref ref) => ShoppingList.of(
-  ref.watch(dailyRationProvider),
-  ref.watch(pantryControllerProvider),
-  ShoppingPeriod(
-    days: ref.watch(shoppingDaysProvider),
-    from: ref.watch(clockProvider)(),
-  ),
-);
+ShoppingList? shoppingList(Ref ref) {
+  final ration = ref.watch(activeRationProvider);
+  if (ration == null) return null;
+  return ShoppingList.of(
+    ration,
+    ref.watch(pantryControllerProvider),
+    ShoppingPeriod(
+      days: ref.watch(shoppingDaysProvider),
+      from: ref.watch(clockProvider)(),
+    ),
+  );
+}

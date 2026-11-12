@@ -5,6 +5,7 @@ import '../../../../constants/app_sizes.dart';
 import '../../../../constants/colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../utils/grams.dart';
+import '../../../dogs/application/dogs_controller.dart';
 import '../../application/daily_ration_provider.dart';
 import '../../application/ration_settings_controller.dart';
 import '../../data/feeding_repository.dart';
@@ -38,9 +39,11 @@ class RecipeSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final repository = ref.watch(feedingRepositoryProvider);
-    final recipe = repository.vetRecipe;
-    final ration = ref.watch(dailyRationProvider);
+    final recipe = ref.watch(activeVetRecipeProvider)!;
+    final ration = ref.watch(dailyRationProvider)!;
+    final instructions = ref
+        .watch(feedingRepositoryProvider)
+        .instructionsFor(ref.watch(activeDogIdProvider)!);
     final supplementGrams = ref
         .watch(rationSettingsControllerProvider)
         .supplementGrams;
@@ -68,7 +71,7 @@ class RecipeSheet extends ConsumerWidget {
         _Section(
           title: l10n.recipeInstructionsTitle,
           children: [
-            for (final instruction in repository.vetInstructions)
+            for (final instruction in instructions)
               Text(instruction, style: textTheme.bodyMedium),
           ],
         ),

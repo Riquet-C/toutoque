@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../../../test_helpers.dart';
+
 final _start = DateTime(2026, 10, 23, 8);
 
 Future<ProviderContainer> _container(DateTime Function() now) async {
@@ -29,13 +31,13 @@ void main() {
   setUp(() {
     now = _start;
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({});
+        InMemorySharedPreferencesAsync.withData(charlyPreferences());
   });
 
   test('restocking adds to what is left', () async {
     final container = await _container(() => now);
     final pantry = container.read(pantryControllerProvider.notifier);
-    final rice = container.read(dailyRationProvider).starch.food;
+    final rice = container.read(dailyRationProvider)!.starch.food;
 
     await pantry.restock(rice, addedGrams: 2000);
     await pantry.restock(rice, addedGrams: 1000);
@@ -46,7 +48,7 @@ void main() {
   test('kibble goes down by the daily need', () async {
     final container = await _container(() => now);
     final pantry = container.read(pantryControllerProvider.notifier);
-    final kibble = container.read(dailyRationProvider).kibble!.food;
+    final kibble = container.read(dailyRationProvider)!.kibble!.food;
 
     await pantry.setStock(kibble, grams: 1200);
     now = _start.add(const Duration(days: 3));
@@ -58,7 +60,7 @@ void main() {
     final container = await _container(() => now);
     final pantry = container.read(pantryControllerProvider.notifier);
     final plan = BatchPlan.of(
-      container.read(dailyRationProvider),
+      container.read(dailyRationProvider)!,
       rawMeatGrams: 4000,
     );
 

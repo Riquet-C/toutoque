@@ -98,8 +98,17 @@ class RationLine {
   double daysCoveredBy(double containerGrams) => containerGrams / rawGrams;
 }
 
+/// What a dog eats in a day, whatever feeds it.
+abstract interface class Ration {
+  int get mealsPerDay;
+  List<RationLine> get lines;
+
+  /// Cooked together and frozen as one box a day.
+  List<RationLine> get homemadeLines;
+}
+
 /// The vet recipe scaled down to the energy left once kibble is counted.
-class DailyRation {
+class DailyRation implements Ration {
   const DailyRation._({
     required this.scaleFactor,
     required this.mealsPerDay,
@@ -174,6 +183,7 @@ class DailyRation {
   }
 
   final double scaleFactor;
+  @override
   final int mealsPerDay;
   final RationLine? kibble;
   final RationLine meat;
@@ -183,6 +193,7 @@ class DailyRation {
   final RationLine supplement;
   final List<RationLine> fixedDoseSupplements;
 
+  @override
   List<RationLine> get lines => [
     ?kibble,
     meat,
@@ -195,7 +206,7 @@ class DailyRation {
 
   double get totalEnergy => lines.map((line) => line.energy).sum;
 
-  /// Cooked together and frozen as one box a day.
+  @override
   List<RationLine> get homemadeLines => [meat, starch, vegetable];
 
   double get homemadeServedGrams =>

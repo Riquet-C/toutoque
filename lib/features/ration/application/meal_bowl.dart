@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../domain/daily_ration.dart';
 import '../domain/food.dart';
+import '../domain/kibble_ration.dart';
 
 class BowlItem {
   const BowlItem({required this.food, required this.grams});
@@ -42,6 +43,14 @@ class MealBowl {
       ],
     );
   }
+
+  /// Kibble alone: nothing homemade, nothing poured after cooking.
+  factory MealBowl.ofKibble(KibbleRation ration) => MealBowl._(
+    homemadeGrams: 0,
+    homemadeFoods: const [],
+    kibble: BowlItem(food: ration.kibble.food, grams: ration.gramsPerMeal),
+    addedAfterCooking: const [],
+  );
 
   final double homemadeGrams;
   final List<Food> homemadeFoods;

@@ -3,31 +3,38 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../../common/widgets/number_edit_sheet.dart';
 import '../../../../common/widgets/segmented_pills.dart';
+import '../../../../common/widgets/settings_card.dart';
 import '../../../../constants/app_sizes.dart';
-import '../../../../constants/colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../utils/grams.dart';
-import '../../application/daily_ration_provider.dart';
 import '../../application/meal_bowl.dart';
 import '../../application/meals_per_day_provider.dart';
 import '../../application/ration_settings_controller.dart';
-import '../../data/feeding_repository.dart';
+import '../../domain/daily_ration.dart';
 import '../../domain/food.dart';
+import '../../domain/vet_recipe.dart';
 import '../purchase_labels.dart';
+import 'feeding_row.dart';
 import 'recipe_sheet.dart';
 
 /// The settings that change the daily ration.
 class RationSettingsSection extends ConsumerWidget {
-  const RationSettingsSection({super.key});
+  const RationSettingsSection({
+    super.key,
+    required this.ration,
+    required this.recipe,
+  });
+
+  final DailyRation ration;
+  final VetRecipe recipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.watch(rationSettingsControllerProvider);
     final controller = ref.read(rationSettingsControllerProvider.notifier);
-    final ration = ref.watch(dailyRationProvider);
-    final kibble = ration.kibble!;
-    final recipe = ref.watch(feedingRepositoryProvider).vetRecipe;
+    final kibble = ration.kibble;
+    final kibbleEnergy = kibble?.energy ?? 0;
     final supplement = recipe.supplement;
 
     return Column(
@@ -38,9 +45,10 @@ class RationSettingsSection extends ConsumerWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         gapH8,
-        _SettingsCard(
+        SettingsCard(
           children: [
-            _SettingRow(
+            const FeedingRow(),
+            SettingRow(
               label: l10n.settingsTarget,
               value: l10n.kcalWithUnit(formatGrams(settings.dailyEnergyTarget)),
               onTap: () => showNumberEditSheet(
@@ -49,10 +57,10 @@ class RationSettingsSection extends ConsumerWidget {
                   label: l10n.settingsTarget,
                   unit: l10n.kcalUnit,
                   initialValue: settings.dailyEnergyTarget,
-                  validate: (target) => target > kibble.energy
+                  validate: (target) => target > kibbleEnergy
                       ? null
                       : l10n.settingsTargetTooLow(
-                          l10n.kcalWithUnit(formatGrams(kibble.energy)),
+                          l10n.kcalWithUnit(formatGrams(kibbleEnergy)),
                         ),
                 ),
                 (target) => controller.save(
@@ -60,12 +68,13 @@ class RationSettingsSection extends ConsumerWidget {
                 ),
               ),
             ),
-            _SettingRow(
-              label: l10n.settingsKibble,
-              value: weightLabel(l10n, settings.kibbleGramsPerDay),
-              onTap: () => _editKibble(context, ref, kibble.food),
-            ),
-            _SettingRow(
+            if (kibble != null)
+              SettingRow(
+                label: l10n.settingsKibble,
+                value: weightLabel(l10n, settings.kibbleGramsPerDay),
+                onTap: () => _editKibble(context, ref, kibble.food),
+              ),
+            SettingRow(
               label: l10n.settingsSupplement(supplement.food.name),
               hint: l10n.settingsSupplementHint(
                 weightLabel(l10n, supplement.grams),
@@ -87,11 +96,11 @@ class RationSettingsSection extends ConsumerWidget {
           ],
         ),
         gapH24,
-        const _MealsPerDay(),
+        _MealsPerDay(bowl: MealBowl.of(ration)),
         gapH24,
-        _SettingsCard(
+        SettingsCard(
           children: [
-            _SettingRow(
+            SettingRow(
               label: l10n.settingsSeeRecipe,
               hint: l10n.settingsSeeRecipeHint,
               onTap: () => showRecipeSheet(context),
@@ -127,13 +136,14 @@ class RationSettingsSection extends ConsumerWidget {
 }
 
 class _MealsPerDay extends ConsumerWidget {
-  const _MealsPerDay();
+  const _MealsPerDay({required this.bowl});
+
+  final MealBowl bowl;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final bowl = MealBowl.of(ref.watch(dailyRationProvider));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,90 +164,6 @@ class _MealsPerDay extends ConsumerWidget {
           style: textTheme.bodySmall,
         ),
       ],
-    );
-  }
-}
-
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Material(
-      color: palette.raised,
-      borderRadius: BorderRadius.circular(Sizes.p24),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (index, child) in children.indexed) ...[
-            if (index > 0)
-              Divider(
-                height: Sizes.p1,
-                indent: Sizes.p20,
-                endIndent: Sizes.p20,
-                color: palette.hairline,
-              ),
-            child,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingRow extends StatelessWidget {
-  const _SettingRow({
-    required this.label,
-    required this.onTap,
-    this.value,
-    this.hint,
-  });
-
-  final String label;
-  final String? value;
-  final String? hint;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final value = this.value;
-    final hint = this.hint;
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Sizes.p20,
-          vertical: Sizes.p16,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: textTheme.bodyLarge),
-                  if (hint != null) Text(hint, style: textTheme.bodySmall),
-                ],
-              ),
-            ),
-            if (value != null) ...[
-              gapW12,
-              Text(value, style: textTheme.titleMedium),
-            ],
-            gapW8,
-            Icon(
-              Icons.chevron_right_rounded,
-              color: context.palette.onGroundTertiary,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../../../test_helpers.dart';
+
 Future<ProviderContainer> _container() async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
@@ -16,7 +18,7 @@ Future<ProviderContainer> _container() async {
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({});
+        InMemorySharedPreferencesAsync.withData(charlyPreferences());
   });
 
   test("starts from Charly's settings", () async {
@@ -27,7 +29,7 @@ void main() {
     expect(settings.kibbleGramsPerDay, 120);
     expect(settings.supplementGrams, 7);
     expect(
-      container.read(dailyRationProvider).scaleFactor,
+      container.read(dailyRationProvider)!.scaleFactor,
       closeTo(0.5846993854, 1e-6),
     );
   });
@@ -41,7 +43,7 @@ void main() {
           .copyWith(dailyEnergyTarget: 1600),
     );
 
-    expect(first.read(dailyRationProvider).totalEnergy, closeTo(1600, 1e-6));
+    expect(first.read(dailyRationProvider)!.totalEnergy, closeTo(1600, 1e-6));
 
     final second = await _container();
     expect(
@@ -55,7 +57,7 @@ void main() {
     final controller = container.read(
       rationSettingsControllerProvider.notifier,
     );
-    final scaleFactor = container.read(dailyRationProvider).scaleFactor;
+    final scaleFactor = container.read(dailyRationProvider)!.scaleFactor;
 
     await controller.save(
       container
@@ -64,7 +66,7 @@ void main() {
     );
 
     expect(
-      container.read(dailyRationProvider).supplement.rawGrams,
+      container.read(dailyRationProvider)!.supplement.rawGrams,
       closeTo(10 * scaleFactor, 1e-9),
     );
   });

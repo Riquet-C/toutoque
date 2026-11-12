@@ -1,31 +1,25 @@
-import 'dart:convert';
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../common/providers/shared_preferences.dart'
-    hide SharedPreferences;
+import '../../../common/providers/shared_preferences.dart';
+import '../../dogs/data/dog_scoped_store.dart';
 import '../domain/pantry.dart';
 
 part 'pantry_repository.g.dart';
 
-final _prefsKey = SharedPreferencesKeys.pantry.name;
-
-/// Keeps the pantry on the phone until the data moves to Firestore.
+/// Keeps each dog's pantry on the phone until the data moves to Firestore.
 class PantryRepository {
-  const PantryRepository(this._prefs);
+  const PantryRepository(this._store);
 
-  final SharedPreferencesWithCache? _prefs;
+  final DogScopedStore _store;
 
-  Pantry load() {
-    final stored = _prefs?.getString(_prefsKey);
+  Pantry load(String dogId) {
+    final stored = _store.read(dogId);
     if (stored == null) return const Pantry();
-    return _pantryFromJson(jsonDecode(stored) as Map<String, dynamic>);
+    return _pantryFromJson(stored as Map<String, dynamic>);
   }
 
-  Future<void> save(Pantry pantry) async {
-    await _prefs?.setString(_prefsKey, jsonEncode(_pantryToJson(pantry)));
-  }
+  Future<void> save(String dogId, Pantry pantry) =>
+      _store.write(dogId, _pantryToJson(pantry));
 
   static Map<String, dynamic> _pantryToJson(Pantry pantry) => {
     'freezerBoxes': pantry.freezerBoxes,
@@ -52,5 +46,6 @@ class PantryRepository {
 }
 
 @Riverpod(keepAlive: true)
-PantryRepository pantryRepository(Ref ref) =>
-    PantryRepository(ref.watch(sharedPreferencesProvider).value);
+PantryRepository pantryRepository(Ref ref) => PantryRepository(
+  ref.watch(dogScopedStoreProvider(SharedPreferencesKeys.dogPantries)),
+);

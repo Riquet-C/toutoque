@@ -24,11 +24,23 @@ enum SharedPreferencesKeys {
   notificationPushStatus,
   notificationToken,
   themeMode,
+  shoppingDays,
+
+  /// Stored before the app knew several dogs, read once to migrate Charly.
   mealsPerDay,
   chosenMeat,
   pantry,
-  shoppingDays,
   rationSettings,
+
+  dogs,
+  activeDogId,
+
+  /// Each one holds a JSON map from a dog id to that dog's value.
+  dogMealsPerDay,
+  dogChosenMeat,
+  dogPantries,
+  dogRationSettings,
+  dogFeedingSetups,
 }
 
 final allowList = SharedPreferencesKeys.values.map((e) => e.name).toSet();

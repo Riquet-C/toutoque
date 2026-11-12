@@ -38,14 +38,17 @@ class MealBowlCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _BowlTotal(grams: bowl.totalGrams),
-          WeightRow(
-            name: l10n.bowlHomemade,
-            hint: _foodList(bowl),
-            grams: bowl.homemadeGrams,
-          ),
+          if (bowl.homemadeFoods.isNotEmpty)
+            WeightRow(
+              name: l10n.bowlHomemade,
+              hint: _foodList(bowl),
+              grams: bowl.homemadeGrams,
+            ),
           if (kibble != null) _BowlItemRow(item: kibble),
-          _AfterCookingNote(text: l10n.bowlAfterCooking),
-          for (final item in bowl.addedAfterCooking) _BowlItemRow(item: item),
+          if (bowl.addedAfterCooking.isNotEmpty) ...[
+            _AfterCookingNote(text: l10n.bowlAfterCooking),
+            for (final item in bowl.addedAfterCooking) _BowlItemRow(item: item),
+          ],
         ],
       ),
     );

@@ -14,3 +14,8 @@ String formatGrams(double grams, {int decimals = 0}) {
   );
   return format.format(grams).replaceAll(_narrowNoBreakSpace, _noBreakSpace);
 }
+
+/// A body weight in kilograms, with its decimal only when it has one:
+/// 28.2 -> "28,2", 25 -> "25".
+String formatKilograms(double kilograms) =>
+    formatGrams(kilograms, decimals: kilograms % 1 == 0 ? 0 : 1);

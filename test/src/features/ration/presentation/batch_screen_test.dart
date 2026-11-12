@@ -34,7 +34,7 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) =>
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({});
+        InMemorySharedPreferencesAsync.withData(charlyPreferences());
   });
 
   testWidgets('asks for the meat bought before anything else', (tester) async {

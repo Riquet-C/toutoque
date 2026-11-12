@@ -23,7 +23,7 @@ Finder _richText(String text) => find.text(text, findRichText: true);
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({});
+        InMemorySharedPreferencesAsync.withData(charlyPreferences());
   });
 
   testWidgets('shows the first meal of the day and its bowl', (tester) async {

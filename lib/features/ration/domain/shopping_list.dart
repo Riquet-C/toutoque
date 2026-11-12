@@ -7,7 +7,7 @@ import 'pantry.dart';
 /// How much of [food] leaves the cupboard each day. Meat, starch and
 /// vegetable only leave it when a batch is cooked: day after day, it is the
 /// freezer boxes that cover them.
-double dailyCupboardGrams(DailyRation ration, Food food) {
+double dailyCupboardGrams(Ration ration, Food food) {
   final isHomemade = ration.homemadeLines.any((line) => line.food == food);
   if (isHomemade) return 0;
   return ration.lines.firstWhere((line) => line.food == food).rawGrams;
@@ -59,11 +59,7 @@ class ShoppingList {
       inStock = items.where((item) => !item.isNeeded).toList()
         ..sort((first, second) => first.daysLeft.compareTo(second.daysLeft));
 
-  factory ShoppingList.of(
-    DailyRation ration,
-    Pantry pantry,
-    ShoppingPeriod period,
-  ) {
+  factory ShoppingList.of(Ration ration, Pantry pantry, ShoppingPeriod period) {
     final homemadeFoods = {for (final line in ration.homemadeLines) line.food};
 
     ShoppingItem itemOf(RationLine line) {

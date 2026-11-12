@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../utils/grams.dart';
 import '../utils/keyboard.dart';
 
-/// A whole number typed with its unit, shown as large as the figures it
-/// changes.
+final _decimalNumber = RegExp(r'^\d*[,.]?\d?');
+
+/// A number typed with its unit, shown as large as the figures it changes.
+/// Whole unless [allowsDecimal], which accepts one decimal, comma or point.
 class NumberField extends StatelessWidget {
   const NumberField({
     super.key,
@@ -13,6 +16,8 @@ class NumberField extends StatelessWidget {
     required this.onChanged,
     this.initialValue,
     this.errorText,
+    this.allowsDecimal = false,
+    this.autofocus = true,
   });
 
   final String label;
@@ -20,6 +25,8 @@ class NumberField extends StatelessWidget {
   final ValueChanged<double?> onChanged;
   final double? initialValue;
   final String? errorText;
+  final bool allowsDecimal;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -27,18 +34,27 @@ class NumberField extends StatelessWidget {
     final initialValue = this.initialValue;
 
     return TextFormField(
-      initialValue: initialValue?.round().toString(),
-      autofocus: true,
-      keyboardType: TextInputType.number,
+      initialValue: initialValue == null
+          ? null
+          : allowsDecimal
+          ? formatKilograms(initialValue)
+          : initialValue.round().toString(),
+      autofocus: autofocus,
+      keyboardType: TextInputType.numberWithOptions(decimal: allowsDecimal),
       onTapOutside: dismissKeyboard,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      inputFormatters: [
+        allowsDecimal
+            ? FilteringTextInputFormatter.allow(_decimalNumber)
+            : FilteringTextInputFormatter.digitsOnly,
+      ],
       style: textTheme.displaySmall,
       decoration: InputDecoration(
         labelText: label,
         suffixText: unit,
         errorText: errorText,
       ),
-      onChanged: (text) => onChanged(double.tryParse(text)),
+      onChanged: (text) =>
+          onChanged(double.tryParse(text.replaceAll(',', '.'))),
     );
   }
 }

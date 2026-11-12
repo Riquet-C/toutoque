@@ -7,10 +7,12 @@ import '../../../common/widgets/count_stepper.dart';
 import '../../../constants/app_sizes.dart';
 import '../../../constants/colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../application/daily_ration_provider.dart';
 import '../application/pantry_controller.dart';
 import '../application/shopping_days_provider.dart';
 import '../domain/shopping_list.dart';
 import 'widgets/freezer_sheet.dart';
+import 'widgets/no_recipe_yet.dart';
 import 'widgets/restock_sheet.dart';
 import 'widgets/shopping_row.dart';
 
@@ -21,6 +23,7 @@ class ShoppingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final list = ref.watch(shoppingListProvider);
+    if (list == null) return const NoRecipeYet();
 
     return Scaffold(
       body: SafeArea(
@@ -32,8 +35,10 @@ class ShoppingScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             gapH16,
-            const _FreezerCard(),
-            gapH24,
+            if (ref.watch(activeRationProvider)!.homemadeLines.isNotEmpty) ...[
+              const _FreezerCard(),
+              gapH24,
+            ],
             const _ShoppingDays(),
             gapH24,
             _ShoppingSection(

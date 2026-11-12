@@ -10,25 +10,70 @@ import '../../../constants/app_sizes.dart';
 import '../../../constants/colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/grams.dart';
+import '../../dogs/application/dogs_controller.dart';
 import '../application/batch_plan.dart';
 import '../application/chosen_meat_provider.dart';
 import '../application/daily_ration_provider.dart';
 import '../application/pantry_controller.dart';
 import '../data/feeding_repository.dart';
+import '../domain/daily_ration.dart';
 import '../domain/food.dart';
 import 'widgets/batch_lists.dart';
+import 'widgets/no_recipe_yet.dart';
 
 /// Fits five digits of the large figure style.
 const _figureFieldWidth = 150.0;
 
 enum _BatchView { toCook, perBox }
 
-class BatchScreen extends HookConsumerWidget {
+class BatchScreen extends ConsumerWidget {
   const BatchScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ration = ref.watch(dailyRationProvider);
+    if (ration != null) return _BatchForRation(ration: ration);
+    if (ref.watch(kibbleRationProvider) != null) return const _NothingToCook();
+    return const NoRecipeYet();
+  }
+}
+
+class _NothingToCook extends ConsumerWidget {
+  const _NothingToCook();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final dogName = ref.watch(activeDogProvider)?.name ?? '';
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: kDefaultPaddingAll,
+          children: [
+            Text(
+              l10n.batchTitle,
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+            gapH16,
+            Text(
+              l10n.batchNothingToCook(dogName),
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BatchForRation extends HookWidget {
+  const _BatchForRation({required this.ration});
+
+  final DailyRation ration;
+
+  @override
+  Widget build(BuildContext context) {
     final rawMeatGrams = useState<double?>(null);
     final view = useState(_BatchView.toCook);
     final meatGrams = rawMeatGrams.value;
