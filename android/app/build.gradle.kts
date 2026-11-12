@@ -29,7 +29,7 @@ kotlin {
 }
 
 android {
-    namespace = "fr.camilleriquet.dogration"
+    namespace = "fr.camilleriquet.toutoque"
 
     compileSdk = localProperties.getProperty("flutter.compileSdkVersion")?.toIntOrNull() ?: 36
     ndkVersion = "28.2.13676358"
@@ -40,7 +40,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "fr.camilleriquet.dogration"
+        applicationId = "fr.camilleriquet.toutoque"
         minSdk = localProperties.getProperty("flutter.minSdkVersion")?.toIntOrNull() ?: 24
         targetSdk = localProperties.getProperty("flutter.targetSdkVersion")?.toIntOrNull() ?: 36
         versionCode = localProperties.getProperty("flutter.versionCode")?.toIntOrNull() ?: 1
