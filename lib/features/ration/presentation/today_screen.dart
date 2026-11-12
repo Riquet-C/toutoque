@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -158,7 +159,7 @@ class _Greeting extends StatelessWidget {
 
     return Row(
       children: [
-        const _MascotPlaceholder(),
+        const _Mascot(),
         gapW16,
         Expanded(
           child: Column(
@@ -179,24 +180,17 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-/// Holds the place of the animated Rive dog until its file is found.
-class _MascotPlaceholder extends StatelessWidget {
-  const _MascotPlaceholder();
+/// Stands in for the animated Rive dog until its file is found.
+class _Mascot extends StatelessWidget {
+  const _Mascot();
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-
     return ExcludeSemantics(
-      child: Container(
+      child: SvgPicture.asset(
+        'assets/images/toutoque.svg',
         width: _mascotSize,
         height: _mascotSize,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: palette.raised,
-          border: Border.all(color: palette.hairline, width: Sizes.p1),
-        ),
-        child: Icon(Icons.pets_rounded, color: palette.onGroundTertiary),
       ),
     );
   }

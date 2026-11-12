@@ -2,7 +2,7 @@
 
     <application
         android:icon="@mipmap/ic_launcher"
-        android:label="Dog Ration">
+        android:label="Toutoque">
 
         <activity
             android:name=".MainActivity"
